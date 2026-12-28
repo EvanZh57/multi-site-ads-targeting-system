@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖不停 · 视频信息流</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#111;color:#f3f4f6}
+  .topbar{background:#000;border-bottom:1px solid #262626;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;font-size:18px;color:#fe2c55}
+  .who{font-size:13px;color:#9ca3af}
+  .who a{color:#fe2c55;text-decoration:none;margin-left:10px}
+  .wrap{max-width:520px;margin:20px auto;padding:0 16px}
+  .video{position:relative;background:#1f1f1f;border-radius:16px;margin-bottom:16px;height:440px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .cover{font-size:120px}
+  .vinfo{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:50px 16px 16px}
+  .vtitle{font-size:16px;font-weight:700;margin-bottom:4px}
+  .vauthor{font-size:13px;color:#d1d5db}
+  .vlikes{position:absolute;right:14px;bottom:70px;text-align:center;font-size:12px;color:#fff}
+  .vlikes .h{font-size:26px;display:block;margin-bottom:2px}
+  .video.adslot{background:#1a1216;border:1px solid #fe2c55}
+  .adcontent{text-align:center;padding:20px}
+  .adtag{display:inline-block;font-size:11px;background:#fe2c55;color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:12px}
+  .adtitle{font-size:18px;font-weight:700;margin-bottom:8px}
+  .admat{font-size:13px;color:#d1d5db;margin-bottom:16px}
+  .adbtn{display:inline-block;background:#fe2c55;color:#fff;text-decoration:none;padding:10px 24px;border-radius:24px;font-size:14px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">🎵 抖不停</div>
+  <div class="who" th:if="${currentUser != null}">
+    <b th:text="${currentUser.displayName}"></b>
+    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  </div>
+  <div class="who" th:if="${currentUser == null}"><a href="http://localhost:8080/login?redirect=http://localhost:8085/">登录</a></div>
+</div>
+<div class="wrap">
+  <th:block th:each="v, stat : ${items}">
+    <div class="video">
+      <div class="cover" th:text="${v.cover}"></div>
+      <div class="vlikes"><span class="h">❤️</span><span th:text="${v.likes}"></span></div>
+      <div class="vinfo">
+        <div class="vtitle" th:text="${v.title}"></div>
+        <div class="vauthor">@<span th:text="${v.author}"></span></div>
+      </div>
+    </div>
+    <div class="video adslot" th:if="${stat.index == 1 && ad != null && ad.adId() != null}">
+      <div class="adcontent">
+        <span class="adtag">广告</span>
+        <div class="adtitle" th:text="${ad.title()}"></div>
+        <div class="admat" th:text="${ad.material()}"></div>
+        <a class="adbtn" th:href="@{/ad/click(adId=${ad.adId()})}">查看详情 →</a>
+      </div>
+    </div>
+  </th:block>
+  <div class="video" th:if="${ad == null || ad.adId() == null}" style="color:#9ca3af;height:120px;font-size:13px">视频间插广告位 · 暂无可投广告</div>
+</div>
+</body>
+</html>

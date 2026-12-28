@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无权限</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.08);padding:44px;text-align:center;max-width:420px}
+  .icon{font-size:48px;margin-bottom:12px}
+  h1{font-size:20px;margin-bottom:8px}
+  p{color:#6b7280;font-size:14px;line-height:1.7}
+  a{display:inline-block;margin-top:18px;padding:9px 18px;background:#7c3aed;color:#fff;text-decoration:none;border-radius:8px;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🔒</div>
+  <h1>无访问权限</h1>
+  <p>当前账号不是广告平台的操作员，或没有该页面的角色权限。<br>请用管理员 / 广告投放商 / 广告位提供者账号登录。</p>
+  <a href="http://localhost:8080/login?redirect=http://localhost:8082/">切换账号登录</a>
+</div>
+</body>
+</html>

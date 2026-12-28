@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日新闻 · 媒体网站</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;font-size:18px;color:#2563eb}
+  .who{font-size:13px;color:#6b7280}
+  .who a{color:#2563eb;text-decoration:none;margin-left:10px}
+  .wrap{max-width:760px;margin:20px auto;padding:0 20px}
+  .adslot{margin-bottom:18px;border-radius:12px;overflow:hidden}
+  .adcard{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;padding:18px 20px;text-decoration:none}
+  .adimg{font-size:40px}
+  .adinfo{flex:1}
+  .adtag{display:inline-block;font-size:11px;background:rgba(255,255,255,.25);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+  .adtitle{font-size:16px;font-weight:700;margin-bottom:4px}
+  .admat{font-size:13px;opacity:.9}
+  .adcta{background:#fff;color:#2563eb;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}
+  .adslot.empty{background:#fff;border:1px dashed #cbd5e1;color:#94a3b8;text-align:center;padding:26px;font-size:13px}
+  .article{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;margin-bottom:12px}
+  .cat{display:inline-block;font-size:12px;color:#2563eb;background:#dbeafe;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+  .article h3{font-size:17px;margin-bottom:8px}
+  .article p{font-size:14px;color:#4b5563;line-height:1.6}
+  .meta{margin-top:10px;font-size:12px;color:#9ca3af}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">📰 每日新闻</div>
+  <div class="who" th:if="${currentUser != null}">
+    <b th:text="${currentUser.displayName}"></b>
+    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  </div>
+  <div class="who" th:if="${currentUser == null}"><a href="http://localhost:8080/login?redirect=http://localhost:8083/">登录</a></div>
+</div>
+<div class="wrap">
+  <div class="adslot" th:if="${ad != null && ad.adId() != null}">
+    <a class="adcard" th:href="@{/ad/click(adId=${ad.adId()})}">
+      <div class="adimg" th:text="${ad.image()}">📱</div>
+      <div class="adinfo">
+        <span class="adtag">广告</span>
+        <div class="adtitle" th:text="${ad.title()}"></div>
+        <div class="admat" th:text="${ad.material()}"></div>
+      </div>
+      <div class="adcta">查看详情 →</div>
+    </a>
+  </div>
+  <div class="adslot empty" th:if="${ad == null || ad.adId() == null}">广告位 · 新闻首页横幅（暂无可投广告）</div>
+
+  <div class="article" th:each="a : ${items}">
+    <span class="cat" th:text="${a.category}"></span>
+    <h3 th:text="${a.title}"></h3>
+    <p th:text="${a.body}"></p>
+    <div class="meta"><span th:text="${a.author}"></span> · <span th:text="${a.time}"></span></div>
+  </div>
+</div>
+</body>
+</html>

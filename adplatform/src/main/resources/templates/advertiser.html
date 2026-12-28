@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>广告平台 · 广告投放商</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:700;font-size:16px;color:#7c3aed}
+  .who{font-size:13px;color:#6b7280}
+  .who a{color:#7c3aed;text-decoration:none;margin-left:10px}
+  .wrap{max-width:1040px;margin:24px auto;padding:0 20px}
+  h1{font-size:22px;margin-bottom:4px}
+  .lead{color:#6b7280;font-size:13px;margin-bottom:8px}
+  h2{font-size:17px;margin:26px 0 10px;color:#111827}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:8px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+  th{color:#6b7280;font-weight:600;background:#fafbfc;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+  .b-green{background:#dcfce7;color:#15803d}.b-gray{background:#f3f4f6;color:#6b7280}
+  .b-yellow{background:#fef3c7;color:#b45309}.b-red{background:#fee2e2;color:#b91c1c}
+  .btn{display:inline-block;padding:6px 12px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;color:#fff}
+  .btn-purple{background:#7c3aed}.btn-orange{background:#f59e0b}
+  form.inline{display:inline}
+  .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .formgrid label{display:block;font-size:12px;color:#374151;margin-bottom:4px;font-weight:600}
+  .formgrid input,.formgrid select,.formgrid textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px}
+  .full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">广告平台 · 投放商中心</div>
+  <div class="who">投放商：<b th:text="${op.displayName}"></b>（<span th:text="${op.ssoUsername}"></span>）
+    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  </div>
+</div>
+<div class="wrap">
+  <h1>广告投放商工作台</h1>
+  <p class="lead">创建广告投放、提交审核、查看曝光/点击/花费数据。</p>
+
+  <h2>① 新建广告（提交平台审核）</h2>
+  <div class="card">
+    <form method="post" th:action="@{/advertiser/ads/new}">
+      <div class="formgrid">
+        <div class="full"><label>广告标题</label><input type="text" name="title" placeholder="如：旗舰手机 限时直降" required></div>
+        <div><label>推广商品</label><input type="text" name="productName" placeholder="如：X20 智能手机" required></div>
+        <div><label>类目</label>
+          <select name="categoryId">
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+          </select>
+        </div>
+        <div class="full"><label>广告素材（文案）</label><textarea name="material" rows="2" placeholder="如：X20 智能手机 128G 大内存 拍照旗舰 限时秒杀" required></textarea></div>
+        <div class="full"><label>配图（emoji 或图片URL）</label><input type="text" name="image" value="📱" placeholder="📱"></div>
+        <div><label>总预算（元）</label><input type="number" step="0.01" name="totalBudget" value="1000" required></div>
+        <div><label>出价（元）</label><input type="number" step="0.01" name="bidPrice" value="2.0" required></div>
+      </div>
+      <button class="btn btn-purple" style="margin-top:14px">提交审核</button>
+    </form>
+  </div>
+
+  <h2>② 我的广告与数据</h2>
+  <div class="card">
+    <table>
+      <tr><th>ID</th><th>标题</th><th>类目</th><th>状态</th><th>曝光</th><th>点击</th><th>花费</th><th>剩余预算</th><th>操作</th></tr>
+      <tr th:each="a : ${ads}">
+        <td th:text="${a.id}"></td>
+        <td th:text="${a.title}"></td>
+        <td th:text="${a.categoryName}"></td>
+        <td>
+          <span class="badge" th:classappend="${a.status=='APPROVED'} ? 'b-green' : (${a.status=='REJECTED'} ? 'b-red' : 'b-yellow')" th:text="${a.status}"></span>
+          <span class="badge b-gray" th:if="${a.paused}">已暂停</span>
+        </td>
+        <td th:text="${a.impressions}"></td>
+        <td th:text="${a.clicks}"></td>
+        <td th:text="${#numbers.formatDecimal(a.cost,1,4)}"></td>
+        <td th:text="${#numbers.formatDecimal(a.remainingBudget,1,2)}"></td>
+        <td>
+          <form class="inline" th:if="${!a.paused}" method="post" th:action="@{/advertiser/ads/pause}">
+            <input type="hidden" name="adId" th:value="${a.id}">
+            <button class="btn btn-orange">暂停</button>
+          </form>
+          <form class="inline" th:if="${a.paused}" method="post" th:action="@{/advertiser/ads/resume}">
+            <input type="hidden" name="adId" th:value="${a.id}">
+            <button class="btn btn-purple">恢复</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(ads)}"><td colspan="9" style="color:#9ca3af;text-align:center">暂无广告，先在上方创建</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

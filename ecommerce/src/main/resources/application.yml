@@ -1,0 +1,24 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ecommerce
+  datasource:
+    url: jdbc:h2:file:./data/ecommerce/ecommerce
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  thymeleaf:
+    cache: false
+
+app:
+  sso:
+    base-url: http://localhost:8080
+  ad-platform:
+    base-url: http://localhost:8082
+    api-key: ecom-api-key-2026

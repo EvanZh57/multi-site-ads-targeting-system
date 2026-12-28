@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>广告平台 · 广告位提供者</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:700;font-size:16px;color:#7c3aed}
+  .who{font-size:13px;color:#6b7280}
+  .who a{color:#7c3aed;text-decoration:none;margin-left:10px}
+  .wrap{max-width:1040px;margin:24px auto;padding:0 20px}
+  h1{font-size:22px;margin-bottom:4px}
+  .lead{color:#6b7280;font-size:13px;margin-bottom:8px}
+  h2{font-size:17px;margin:26px 0 10px;color:#111827}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:8px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #f0f1f3}
+  th{color:#6b7280;font-weight:600;background:#fafbfc;white-space:nowrap}
+  .btn{display:inline-block;padding:7px 14px;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;color:#fff;background:#7c3aed}
+  .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .formgrid label{display:block;font-size:12px;color:#374151;margin-bottom:4px;font-weight:600}
+  .formgrid input{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">广告平台 · 广告位中心</div>
+  <div class="who">提供者：<b th:text="${op.displayName}"></b>（<span th:text="${op.ssoUsername}"></span>）
+    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  </div>
+</div>
+<div class="wrap">
+  <h1>广告位提供者工作台</h1>
+  <p class="lead">注册广告位，查看曝光/点击/收益（媒体站会自动向这些广告位请求并上报）。</p>
+
+  <h2>① 注册广告位</h2>
+  <div class="card">
+    <form method="post" th:action="@{/slot/new}">
+      <div class="formgrid">
+        <div><label>广告位名称</label><input type="text" name="name" placeholder="如：首页横幅" required></div>
+        <div><label>位置描述</label><input type="text" name="position" placeholder="如：首页顶部" required></div>
+        <div><label>尺寸</label><input type="text" name="size" value="640x400" required></div>
+        <div><label>每次曝光单价（元）</label><input type="number" step="0.001" name="pricePerImpression" value="0.01" required></div>
+        <div><label>每次点击单价（元）</label><input type="number" step="0.01" name="pricePerClick" value="0.50" required></div>
+        <div style="align-self:end"><button class="btn">注册</button></div>
+      </div>
+    </form>
+  </div>
+
+  <h2>② 我的广告位与收益</h2>
+  <div class="card">
+    <table>
+      <tr><th>ID</th><th>名称</th><th>位置</th><th>尺寸</th><th>曝光单价</th><th>点击单价</th><th>曝光</th><th>点击</th><th>累计收益</th></tr>
+      <tr th:each="s : ${slots}">
+        <td th:text="${s.id}"></td>
+        <td th:text="${s.name}"></td>
+        <td th:text="${s.position}"></td>
+        <td th:text="${s.size}"></td>
+        <td th:text="${#numbers.formatDecimal(s.pricePerImpression,1,4)}"></td>
+        <td th:text="${#numbers.formatDecimal(s.pricePerClick,1,2)}"></td>
+        <td th:text="${s.impressions}"></td>
+        <td th:text="${s.clicks}"></td>
+        <td><b th:text="${#numbers.formatDecimal(s.revenue,1,4)}"></b></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(slots)}"><td colspan="9" style="color:#9ca3af;text-align:center">暂无广告位，先在上方注册</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

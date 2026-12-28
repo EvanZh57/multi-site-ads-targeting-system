@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商家中心 · 优选商城</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;font-size:18px;color:#ea580c}
+  .who{font-size:13px;color:#6b7280}
+  .who a{color:#ea580c;text-decoration:none;margin-left:10px}
+  .wrap{max-width:1000px;margin:24px auto;padding:0 20px}
+  h1{font-size:22px;margin-bottom:4px}
+  .lead{color:#6b7280;font-size:13px;margin-bottom:8px}
+  h2{font-size:17px;margin:26px 0 10px;color:#111827}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:8px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+  th{color:#6b7280;font-weight:600;background:#fafbfc;white-space:nowrap}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+  .b-green{background:#dcfce7;color:#15803d}.b-yellow{background:#fef3c7;color:#b45309}.b-red{background:#fee2e2;color:#b91c1c}
+  .btn{display:inline-block;padding:8px 16px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;color:#fff;background:#ea580c}
+  .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .formgrid label{display:block;font-size:12px;color:#374151;margin-bottom:4px;font-weight:600}
+  .formgrid input,.formgrid select,.formgrid textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px}
+  .full{grid-column:1/-1}
+  .msg{margin-top:12px;font-size:13px;color:#15803d}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">🛒 优选商城 · 商家中心</div>
+  <div class="who" th:if="${currentUser != null}">
+    <b th:text="${currentUser.displayName}"></b>
+    <a th:href="@{/}">返回商城</a>
+    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  </div>
+</div>
+<div class="wrap" th:if="${notMerchant}">
+  <div class="card" style="text-align:center;padding:60px">
+    <div style="font-size:44px">🏪</div>
+    <h1 style="margin:12px 0">当前账号不是商家</h1>
+    <p class="lead">请用商家账号（merchant1 / 123456）登录后再进入商家中心。</p>
+  </div>
+</div>
+
+<div class="wrap" th:if="${!notMerchant}">
+  <h1>商家中心 · <span th:text="${merchant.shopName}"></span></h1>
+  <p class="lead">创建广告（素材+预算）提交平台审核，并可查看投放数据。也可以到<a href="http://localhost:8082/advertiser" style="color:#ea580c">广告平台投放中心</a>操作。</p>
+
+  <h2>① 创建广告并提交平台审核</h2>
+  <div class="card">
+    <form method="post" th:action="@{/merchant/ads/submit}">
+      <div class="formgrid">
+        <div class="full"><label>广告标题</label><input type="text" name="title" placeholder="如：X20 手机 限时直降" required></div>
+        <div><label>推广商品</label><input type="text" name="productName" placeholder="如：X20 智能手机" required></div>
+        <div><label>类目</label>
+          <select name="categoryId">
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+          </select>
+        </div>
+        <div class="full"><label>广告素材（文案）</label><textarea name="material" rows="2" placeholder="如：X20 智能手机 128G 拍照旗舰 限时秒杀" required></textarea></div>
+        <div class="full"><label>配图（emoji 或图片URL）</label><input type="text" name="image" value="📱"></div>
+        <div><label>总预算（元）</label><input type="number" step="0.01" name="totalBudget" value="1000" required></div>
+        <div><label>出价（元）</label><input type="number" step="0.01" name="bidPrice" value="2.0" required></div>
+      </div>
+      <button class="btn" style="margin-top:14px">提交到广告平台审核</button>
+      <div class="msg" th:if="${submitMsg}" th:text="${submitMsg}"></div>
+    </form>
+  </div>
+
+  <h2>② 我的广告与投放数据（来自广告平台）</h2>
+  <div class="card">
+    <table>
+      <tr><th>ID</th><th>标题</th><th>类目</th><th>状态</th><th>曝光</th><th>点击</th><th>花费</th><th>剩余预算</th></tr>
+      <tr th:each="a : ${ads}">
+        <td th:text="${a['adId']}"></td>
+        <td th:text="${a['title']}"></td>
+        <td th:text="${a['categoryName']}"></td>
+        <td><span class="badge" th:classappend="${a['status']=='APPROVED'} ? 'b-green' : (${a['status']=='REJECTED'} ? 'b-red' : 'b-yellow')" th:text="${a['status']}"></span></td>
+        <td th:text="${a['impressions']}"></td>
+        <td th:text="${a['clicks']}"></td>
+        <td th:text="${a['cost']}"></td>
+        <td th:text="${a['remainingBudget']}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(ads)}"><td colspan="8" style="color:#9ca3af;text-align:center">暂无广告，先在上方创建并提交</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+target/
+data/
+logs/
+.verify/
+.smoke/
+*.log
+*.err.log
+.idea/
+*.iml

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${p.name} + ' · 优选商城'">商品详情</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:800;font-size:18px;color:#ea580c}
+  .topbar a{color:#ea580c;text-decoration:none;font-size:13px}
+  .wrap{max-width:900px;margin:24px auto;padding:0 20px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:28px;display:flex;gap:24px}
+  .img{font-size:96px;flex-shrink:0}
+  .info{flex:1}
+  h1{font-size:22px;margin-bottom:10px}
+  .price{color:#ea580c;font-weight:800;font-size:28px;margin-bottom:8px}
+  .row{font-size:14px;color:#6b7280;margin-bottom:6px}
+  .desc{margin-top:14px;font-size:14px;line-height:1.7;color:#374151}
+  .back{margin-top:16px;display:inline-block;color:#ea580c;text-decoration:none;font-size:14px}
+  .notify{margin-top:18px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:10px;padding:12px 14px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">🛒 优选商城</div>
+  <a th:href="@{/}">← 返回商城</a>
+</div>
+<div class="wrap">
+  <div class="card">
+    <div class="img" th:text="${p.image}"></div>
+    <div class="info">
+      <h1 th:text="${p.name}"></h1>
+      <div class="price">¥<span th:text="${#numbers.formatDecimal(p.price,1,2)}"></span></div>
+      <div class="row">类目：<span th:text="${p.categoryName}"></span></div>
+      <div class="row">已售：<span th:text="${p.sales}"></span> 件</div>
+      <div class="desc" th:text="${p.description}"></div>
+      <a class="back" th:href="@{/}">← 继续逛逛</a>
+    </div>
+  </div>
+  <div class="notify">✅ 你本次浏览已<b>实时上报</b>到广告平台（含类目「<span th:text="${p.categoryName}"></span>」与关键词），平台已更新你的兴趣档案。现在去媒体网站看看推送的广告吧。</div>
+</div>
+</body>
+</html>
