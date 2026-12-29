@@ -28,4 +28,4 @@ app:
   site:
     name: 微视界
   slot:
-    id: 2
+    ids: 2,5

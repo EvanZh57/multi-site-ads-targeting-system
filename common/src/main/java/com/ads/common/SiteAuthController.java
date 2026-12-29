@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,7 +73,15 @@ public class SiteAuthController {
         }
         String label = Uid2.maskedDisplay(n.type(), account);
         String name = (displayName == null || displayName.isBlank()) ? label : displayName;
-        repo.save(new SiteUser(n.value(), PasswordHash.hash(password), name, label));
+        try {
+            repo.save(new SiteUser(n.value(), PasswordHash.hash(password), name, label));
+        } catch (DataIntegrityViolationException ex) {
+            // 并发下两个请求同时通过 findByAccount 检查，唯一索引在这里兜底
+            m.addAttribute("error", "该账号已在本站注册");
+            m.addAttribute("siteName", siteName);
+            m.addAttribute("redirect", redirect == null ? "" : redirect);
+            return "register";
+        }
         setUid2Cookie(resp, account);
         return "redirect:" + safe(redirect);
     }

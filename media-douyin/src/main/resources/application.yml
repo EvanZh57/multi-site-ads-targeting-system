@@ -28,4 +28,4 @@ app:
   site:
     name: 抖不停
   slot:
-    id: 3
+    ids: 3,6

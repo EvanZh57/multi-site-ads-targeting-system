@@ -17,6 +17,10 @@
   .who{margin-left:auto;font-size:13px;color:#6b7280;white-space:nowrap}
   .who a{color:#e11d48;margin-left:10px}
   .post-btn{background:#e11d48;color:#fff;font-size:13px;padding:8px 18px;border-radius:999px;font-weight:600}
+  .search{display:flex;gap:6px;align-items:center}
+  .search input{padding:7px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;width:160px}
+  .search button{border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;color:#e11d48;cursor:pointer}
+  .toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.25)}
   .wrap{max-width:640px;margin:0 auto;padding:20px 16px}
   .composer{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
   .composer .ava{width:38px;height:38px;border-radius:50%;background:#fecdd3;color:#e11d48;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -43,6 +47,8 @@
   .pimg{font-size:44px;background:#f9fafb;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px}
   .post-stats{display:flex;gap:22px;font-size:13px;color:#6b7280;border-top:1px solid #f3f4f6;padding-top:10px}
   .post-stats b{font-weight:600}
+  .like-btn{border:none;background:none;cursor:pointer;font-size:13px;color:#6b7280;display:inline-flex;align-items:center;gap:4px;padding:0;font-family:inherit}
+  .like-btn.liked{color:#e11d48}
   .adpost{background:#fff5f7;border:1px solid #fecdd3}
   .adbtn{display:inline-block;background:#e11d48;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;margin-top:4px}
   .site-nav{border-top:1px solid #e5e7eb;background:#fff;margin-top:40px;padding:22px 20px}
@@ -55,7 +61,14 @@
 <body>
 <div class="topbar">
   <div class="logo"><span class="m">微</span>微视界</div>
-  <nav><a class="active" href="/">推荐</a><a href="#">关注</a><a href="#">热榜</a></nav>
+  <nav>
+    <a href="/" th:classappend="${tab == null} ? 'active'">推荐</a>
+    <a th:href="@{/(tab='hot')}" th:classappend="${tab == 'hot'} ? 'active'">热榜</a>
+  </nav>
+  <form class="search" th:action="@{/}" method="get">
+    <input type="text" name="q" placeholder="搜索微博" th:value="${q}">
+    <button type="submit">搜索</button>
+  </form>
   <div class="who">
     <th:block th:if="${consumer != null}">
       <b th:text="${consumer.label}"></b>
@@ -94,19 +107,32 @@
       <div class="text" th:text="${p.text}"></div>
       <div class="pimg" th:text="${p.image}"></div>
       <div class="post-stats">
-        <span>♡ <b th:text="${p.likes}"></b></span>
+        <form th:action="@{/items/{id}/like(id=${p.id})}" method="post" style="display:inline" th:if="${consumer != null}">
+          <button type="submit" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" title="点赞">
+            <span th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><b th:text="${p.likes}"></b>
+          </button>
+        </form>
+        <button type="button" class="like-btn" onclick="likeTip()" th:if="${consumer == null}">
+          <span>♡</span><b th:text="${p.likes}"></b>
+        </button>
         <span>◯ <b th:text="${stat.index * 9 + 4}"></b></span>
         <span>↗ <b th:text="${stat.index * 3 + 2}"></b></span>
       </div>
     </article>
-    <article class="post adpost" th:if="${stat.index == 2 && ad != null && ad.adId() != null}">
-      <div class="post-head"><div class="post-avatar">推</div><div><strong>推广</strong></div></div>
-      <div class="text" th:text="${ad.title()}"></div>
-      <div class="text" style="color:#6b7280" th:text="${ad.material()}"></div>
-      <a class="adbtn" th:href="@{/ad/click(adId=${ad.adId()})}" target="_blank" rel="noopener">查看详情</a>
+    <article class="post adpost" th:if="${stat.index == 2 && ad1 != null && ad1.adId() != null}">
+      <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第3位</strong></div></div>
+      <div class="text" th:text="${ad1.title()}"></div>
+      <div class="text" style="color:#6b7280" th:text="${ad1.material()}"></div>
+      <a class="adbtn" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">查看详情</a>
+    </article>
+    <article class="post adpost" th:if="${stat.index == 7 && ad2 != null && ad2.adId() != null}">
+      <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第8位</strong></div></div>
+      <div class="text" th:text="${ad2.title()}"></div>
+      <div class="text" style="color:#6b7280" th:text="${ad2.material()}"></div>
+      <a class="adbtn" th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener">查看详情</a>
     </article>
   </th:block>
-  <div class="post" th:if="${ad == null || ad.adId() == null}" style="color:#9ca3af;text-align:center">信息流广告位 · 暂无可投广告</div>
+  <div class="post" th:if="${ad1 == null || ad1.adId() == null}" style="color:#9ca3af;text-align:center">信息流广告位 · 暂无可投广告</div>
 </div>
 
 <footer class="site-nav">
@@ -119,5 +145,14 @@
     <a href="http://localhost:8085/" target="douyin">抖音</a>
   </div>
 </footer>
+
+<div id="likeTip" class="toast" style="display:none">请先登录后再点赞</div>
+<script>
+  function likeTip(){
+    var t = document.getElementById('likeTip');
+    t.style.display = 'block';
+    setTimeout(function(){ t.style.display = 'none'; }, 2200);
+  }
+</script>
 </body>
 </html>

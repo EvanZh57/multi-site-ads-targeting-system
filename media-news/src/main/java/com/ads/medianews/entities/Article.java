@@ -26,6 +26,12 @@ public class Article {
 
     public String time;
 
+    public long likes;
+
+    /** 点过赞的用户 uid2，逗号分隔，用于去重与「已赞」状态。 */
+    @Column(length = 4000)
+    public String likedUids;
+
     public Article() {}
 
     public Article(String title, String body, String category, String author, String time) {
@@ -34,5 +40,7 @@ public class Article {
         this.category = category;
         this.author = author;
         this.time = time;
+        this.likes = 0;
+        this.likedUids = "";
     }
 }

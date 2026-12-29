@@ -28,4 +28,4 @@ app:
   site:
     name: 每日新闻
   slot:
-    id: 1
+    ids: 1,4

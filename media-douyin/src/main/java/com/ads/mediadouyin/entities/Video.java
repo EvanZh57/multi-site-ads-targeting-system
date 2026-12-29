@@ -21,18 +21,28 @@ public class Video {
 
     public String cover;
 
-    @Column(length = 50)
-    public String likes;
+    public long likes;
+
+    /** 点过赞的用户 uid2，逗号分隔，用于去重与「已赞」状态。 */
+    @Column(length = 4000)
+    public String likedUids;
 
     public String time;
 
     public Video() {}
 
-    public Video(String title, String author, String cover, String likes, String time) {
+    public Video(String title, String author, String cover, long likes, String time) {
         this.title = title;
         this.author = author;
         this.cover = cover;
         this.likes = likes;
+        this.likedUids = "";
         this.time = time;
+    }
+
+    /** 点赞数的展示文案：超过一万用「x.x万」形式，与短视频站的习惯一致。 */
+    public String likesText() {
+        if (likes >= 10000) return String.format("%.1f万", likes / 10000.0);
+        return String.valueOf(likes);
     }
 }

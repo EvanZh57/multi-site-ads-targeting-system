@@ -50,13 +50,18 @@ public class SeedRunner implements CommandLineRunner {
             Member news = memberRepo.findByApiKey("media-news-key-2026");
             Member weibo = memberRepo.findByApiKey("media-weibo-key-2026");
             Member douyin = memberRepo.findByApiKey("media-douyin-key-2026");
-            // 广告位 id 依次为 1、2、3（各媒体站 application.yml 里对应配置 slotId）
+            // 广告位 id 依次为 1、2、3、4、5、6（各媒体站 application.yml 里对应配置 slot.ids）
+            // 每个媒体站两个位置，位置类型各不相同，体现「位置多样性」。
             slotRepo.save(new Slot(news.id, news.name, "新闻-首页横幅", "首页顶部", "1200x90", 0.01, 0.50));
             slotRepo.save(new Slot(weibo.id, weibo.name, "微博-信息流第3位", "信息流内插", "640x400", 0.02, 0.60));
             slotRepo.save(new Slot(douyin.id, douyin.name, "抖音-视频间插", "视频之间", "375x667", 0.015, 0.55));
+            slotRepo.save(new Slot(news.id, news.name, "新闻-列表内插", "文章列表中部", "720x90", 0.008, 0.40));
+            slotRepo.save(new Slot(weibo.id, weibo.name, "微博-信息流第8位", "信息流内插", "640x200", 0.012, 0.45));
+            slotRepo.save(new Slot(douyin.id, douyin.name, "抖音-开屏", "启动开屏", "375x812", 0.03, 0.80));
         }
         if (adRepo.count() == 0) {
-            // 预置几条已通过审核的广告，方便直接演示「精准」；也可自行用 merchant1 创建并走审核流程
+            // 预置多条已通过审核的广告，覆盖电商平台全部 8 个商品类目，方便直接演示「精准」；
+            // 也可自行用 merchant1 创建并走审核流程。
             Member ecom = memberRepo.findByApiKey("ecom-api-key-2026");
             Ad a1 = new Ad(ecom.id, "merchant1", "X20 智能手机", "X20 手机 限时直降", "X20 智能手机 128G 大内存 拍照旗舰 限时秒杀", "📱", 1L, "手机数码", 1000, 2.0);
             a1.status = Contracts.AD_APPROVED;
@@ -64,9 +69,17 @@ public class SeedRunner implements CommandLineRunner {
             a2.status = Contracts.AD_APPROVED;
             Ad a3 = new Ad(ecom.id, "merchant1", "专业跑步鞋", "专业跑步鞋 缓震透气", "专业跑步鞋 缓震回弹 轻量透气 跑步健身", "🏃", 7L, "运动户外", 600, 1.2);
             a3.status = Contracts.AD_APPROVED;
-            adRepo.save(a1);
-            adRepo.save(a2);
-            adRepo.save(a3);
+            Ad a4 = new Ad(ecom.id, "merchant1", "纯棉连帽卫衣", "纯棉卫衣 加绒保暖", "纯棉连帽卫衣 百搭宽松 加绒保暖 秋冬必备", "👕", 2L, "服装鞋包", 500, 0.9);
+            a4.status = Contracts.AD_APPROVED;
+            Ad a5 = new Ad(ecom.id, "merchant1", "每日坚果礼盒", "每日坚果 营养早餐", "每日坚果礼盒 30袋装 营养早餐 健康零食", "🥜", 3L, "食品生鲜", 600, 1.0);
+            a5.status = Contracts.AD_APPROVED;
+            Ad a6 = new Ad(ecom.id, "merchant1", "机械键盘 87键", "机械键盘 青轴手感", "机械键盘 87键 青轴 热插拔 全键无冲", "⌨️", 4L, "图书文娱", 400, 1.1);
+            a6.status = Contracts.AD_APPROVED;
+            Ad a7 = new Ad(ecom.id, "merchant1", "智能空气炸锅", "空气炸锅 无油低脂", "智能空气炸锅 无油低脂 一键烹饪 健康美味", "🍟", 6L, "家用电器", 900, 1.8);
+            a7.status = Contracts.AD_APPROVED;
+            Ad a8 = new Ad(ecom.id, "merchant1", "4K 行车记录仪", "行车记录仪 夜视高清", "4K 行车记录仪 夜视高清 循环录制 出行安心", "📹", 8L, "汽车用品", 500, 0.8);
+            a8.status = Contracts.AD_APPROVED;
+            adRepo.saveAll(java.util.List.of(a1, a2, a3, a4, a5, a6, a7, a8));
         }
     }
 }
