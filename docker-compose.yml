@@ -1,12 +1,9 @@
-# 多站点广告精准投放系统 — 生产部署编排
-# 6 个服务 + MySQL + Caddy(反向代理/HTTPS)
-# 域名规划(替换为你的真实域名)：
-#   sso.adtargetpro.site    -> SSO          (内部 8080)
-#   shop.adtargetpro.site   -> 电商          (内部 8081)
-#   ad.adtargetpro.site     -> 广告平台       (内部 8082)
-#   news.adtargetpro.site   -> 新闻          (内部 8083)
-#   weibo.adtargetpro.site  -> 微博          (内部 8084)
-#   douyin.adtargetpro.site -> 抖音          (内部 8085)
+# 多站点广告精准投放系统 — 生产部署编排（IP 多端口模式，暂用 IP 访问，后续可切域名）
+# 每个服务一个公网端口，直接通过 http://110.42.254.170:端口 访问
+#   SSO -> 8080  电商 -> 8081  广告平台 -> 8082
+#   新闻 -> 8083  微博 -> 8084  抖音 -> 8085
+# 后续切换域名：把各服务 SPRING_APPLICATION_JSON 里的 http://110.42.254.170:端口
+# 换成 https://子域名.adtargetpro.site，并给 app 加 cookie-domain 配置、接回 Caddy 即可。
 
 services:
   mysql:
@@ -29,13 +26,15 @@ services:
       context: .
       args: { MODULE: sso }
     restart: unless-stopped
+    ports:
+      - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sso?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"ad-platform":{"base-url":"https://ad.adtargetpro.site"},"news":{"base-url":"https://news.adtargetpro.site"},"weibo":{"base-url":"https://weibo.adtargetpro.site"},"douyin":{"base-url":"https://douyin.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -44,13 +43,15 @@ services:
       context: .
       args: { MODULE: ecommerce }
     restart: unless-stopped
+    ports:
+      - "8081:8081"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -59,13 +60,15 @@ services:
       context: .
       args: { MODULE: adplatform }
     restart: unless-stopped
+    ports:
+      - "8082:8082"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/adplatform?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site","internal-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080","internal-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -74,13 +77,15 @@ services:
       context: .
       args: { MODULE: media-news }
     restart: unless-stopped
+    ports:
+      - "8083:8083"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/news?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -89,13 +94,15 @@ services:
       context: .
       args: { MODULE: media-weibo }
     restart: unless-stopped
+    ports:
+      - "8084:8084"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/weibo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -104,35 +111,17 @@ services:
       context: .
       args: { MODULE: media-douyin }
     restart: unless-stopped
+    ports:
+      - "8085:8085"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/douyin?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - sso
-      - ecommerce
-      - adplatform
-      - media-news
-      - media-weibo
-      - media-douyin
-
 volumes:
   mysql-data:
-  caddy-data:
-  caddy-config:
