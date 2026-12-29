@@ -2,8 +2,8 @@
 # 每个服务一个公网端口，直接通过 http://110.42.254.170:端口 访问
 #   SSO -> 8080  电商 -> 8081  广告平台 -> 8082
 #   新闻 -> 8083  微博 -> 8084  抖音 -> 8085
-# 后续切换域名：把各服务 SPRING_APPLICATION_JSON 里的 http://110.42.254.170:端口
-# 换成 https://子域名.adtargetpro.site，并给 app 加 cookie-domain 配置、接回 Caddy 即可。
+# 后续切换域名：把 SPRING_APPLICATION_JSON 里的 http://110.42.254.170:端口 换成
+# https://子域名.adtargetpro.site，加 cookie-domain 配置并接回 Caddy 即可。
 
 services:
   mysql:
@@ -34,7 +34,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"public-domain":"110.42.254.170"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -51,7 +51,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080","internal-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -68,7 +68,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080","internal-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080","internal-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -85,7 +85,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"public-domain":"110.42.254.170"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -102,7 +102,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"public-domain":"110.42.254.170"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -119,7 +119,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"public-domain":"110.42.254.170"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 

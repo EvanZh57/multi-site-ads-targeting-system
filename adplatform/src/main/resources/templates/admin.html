@@ -42,7 +42,7 @@
 <div class="topbar">
   <div class="logo">广告平台 · 管理后台</div>
   <div class="who">管理员：<b th:text="${op.displayName}"></b>（<span th:text="${op.ssoUsername}"></span>）
-    <a href="http://localhost:8080/api/auth/logout">退出</a>
+    <a th:href="${ssoUrl}/api/auth/logout">退出</a>
   </div>
 </div>
 <div class="wrap">
@@ -165,11 +165,11 @@
   <div class="fwrap">
     <div class="ftitle">访问其他站点</div>
     <div class="flinks">
-      <a href="http://localhost:8080/" target="sso">🧭 导航中心</a>
-      <a href="http://localhost:8081/" target="ecom">🛒 电商</a>
-      <a href="http://localhost:8083/" target="news">📰 新闻</a>
-      <a href="http://localhost:8084/" target="weibo">💬 微博</a>
-      <a href="http://localhost:8085/" target="douyin">🎵 抖音</a>
+      <a th:href="${ssoUrl}/" target="sso">🧭 导航中心</a>
+      <a th:href="${ecomUrl}/" target="ecom">🛒 电商</a>
+      <a th:href="${newsUrl}/" target="news">📰 新闻</a>
+      <a th:href="${weiboUrl}/" target="weibo">💬 微博</a>
+      <a th:href="${douyinUrl}/" target="douyin">🎵 抖音</a>
     </div>
   </div>
 </footer>

@@ -118,11 +118,11 @@
   <footer class="site-nav">
     <div class="fwrap">
       <span class="ftitle">生态站点</span>
-      <a href="http://localhost:8080/" target="sso">导航中心</a>
-      <a href="http://localhost:8081/" target="ecom">电商</a>
-      <a href="http://localhost:8082/" target="platform">广告平台</a>
-      <a href="http://localhost:8083/" target="news">新闻</a>
-      <a href="http://localhost:8084/" target="weibo">微博</a>
+      <a th:href="${ssoUrl}/" target="sso">导航中心</a>
+      <a th:href="${ecomUrl}/" target="ecom">电商</a>
+      <a th:href="${adUrl}/" target="platform">广告平台</a>
+      <a th:href="${newsUrl}/" target="news">新闻</a>
+      <a th:href="${weiboUrl}/" target="weibo">微博</a>
     </div>
   </footer>
 </div>
