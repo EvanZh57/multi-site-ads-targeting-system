@@ -7,10 +7,35 @@ public final class Contracts {
 
     private Contracts() {}
 
-    /** SSO JWT 签名密钥（演示用，正式环境应放配置/密钥中心）。 */
+    /** SSO 运营账号 JWT 签名密钥（演示用，正式环境应放配置/密钥中心）。 */
     public static final String SSO_SECRET = "multi-site-ads-demo-secret-2026";
+    /** UID2 算子密钥：既用于派生 raw_uid2，也用于签发 uid2_token。 */
+    public static final String UID2_SECRET = "multi-site-ads-uid2-salt-2026";
     public static final String SSO_BASE_URL = "http://localhost:8080";
     public static final String TOKEN_COOKIE = "sso_token";
+    public static final String UID2_COOKIE = "uid2_token";
+    /** 未登录游客购物车：记录商品 id 列表，登录后合并进账号购物车。 */
+    public static final String GUEST_CART_COOKIE = "guest_cart";
+    /** 「记住密码」：记住账号用的 Cookie。 */
+    public static final String REMEMBER_ACCOUNT_COOKIE = "remember_account";
+    /** 「记住密码」：记住密码用的 Cookie。 */
+    public static final String REMEMBER_PASSWORD_COOKIE = "remember_password";
+
+    /**
+     * 记住密码的 Cookie 名称按站点隔离：各站登录都提供该功能，但本站记住的账号与密码
+     * 只在本站生效，不会出现在其他站点的登录框里（localhost 下 Cookie 按域名共享，须用站点名区分）。
+     */
+    public static String rememberAccountCookie(String siteId) {
+        return REMEMBER_ACCOUNT_COOKIE + "_" + siteId;
+    }
+
+    public static String rememberPasswordCookie(String siteId) {
+        return REMEMBER_PASSWORD_COOKIE + "_" + siteId;
+    }
+
+    /** 各消费站点的会员密钥，UID2 算子据此校验调用方。 */
+    public static final java.util.Set<String> SITE_API_KEYS = java.util.Set.of(
+            "ecom-api-key-2026", "media-news-key-2026", "media-weibo-key-2026", "media-douyin-key-2026");
 
     /** 服务端到服务端鉴权使用的会员密钥请求头。 */
     public static final String API_KEY_HEADER = "X-Api-Key";
@@ -31,8 +56,8 @@ public final class Contracts {
 
     // ---------- 跨服务 DTO ----------
 
-    /** 电商 → 平台：上报用户浏览行为。 */
-    public record BehaviorReport(long userId, long categoryId, String categoryName, String keywords,
+    /** 电商 → 平台：上报用户浏览行为（uid2 为伪匿名身份）。 */
+    public record BehaviorReport(String uid2, long categoryId, String categoryName, String keywords,
                                  long productId, String productName, String eventType) {}
 
     /** 电商 → 平台：提交广告审核。 */
@@ -44,6 +69,6 @@ public final class Contracts {
     public record AdServe(Long adId, String title, String material, String image, String productName,
                           String categoryName, Long slotId, double bidPrice) {}
 
-    /** 媒体 → 平台：上报曝光/点击。 */
-    public record Track(String type, Long adId, Long slotId, long userId) {}
+    /** 媒体 → 平台：上报曝光/点击（uid2 为伪匿名身份）。 */
+    public record Track(String type, Long adId, Long slotId, String uid2) {}
 }

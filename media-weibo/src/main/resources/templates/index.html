@@ -3,59 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>微视界 · 图文信息流</title>
+<title>微视界</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
-  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-  .logo{font-weight:800;font-size:18px;color:#e11d48}
-  .who{font-size:13px;color:#6b7280}
-  .who a{color:#e11d48;text-decoration:none;margin-left:10px}
-  .wrap{max-width:640px;margin:20px auto;padding:0 16px}
-  .post{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;gap:12px}
-  .avatar{font-size:34px;flex-shrink:0;line-height:1}
-  .pbody{flex:1}
-  .author{font-weight:700;font-size:14px;margin-bottom:6px}
-  .text{font-size:14px;line-height:1.6;margin-bottom:8px}
-  .pimg{font-size:40px;background:#f9fafb;border-radius:10px;padding:14px;text-align:center;margin-bottom:8px}
-  .actions{font-size:12px;color:#6b7280;margin-bottom:4px}
-  .time{font-size:11px;color:#9ca3af}
-  .post.adpost{background:#fff5f7;border:1px solid #fecdd3}
-  .post.adpost .author{color:#e11d48}
-  .adbtn{display:inline-block;margin-top:8px;background:#e11d48;color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:13px 28px;display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:20}
+  .logo{font-weight:800;font-size:19px;color:#e11d48;display:flex;align-items:center;gap:8px}
+  .logo .m{width:30px;height:30px;border-radius:50%;background:#e11d48;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  .topbar nav{display:flex;gap:18px}
+  .topbar nav a{font-size:14px;color:#4b5563}
+  .topbar nav a.active{color:#e11d48;font-weight:700}
+  .who{margin-left:auto;font-size:13px;color:#6b7280;white-space:nowrap}
+  .who a{color:#e11d48;margin-left:10px}
+  .post-btn{background:#e11d48;color:#fff;font-size:13px;padding:8px 18px;border-radius:999px;font-weight:600}
+  .wrap{max-width:640px;margin:0 auto;padding:20px 16px}
+  .composer{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+  .composer .ava{width:38px;height:38px;border-radius:50%;background:#fecdd3;color:#e11d48;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .composer .hint{flex:1;font-size:13px;color:#9ca3af}
+  .composer a{color:#e11d48;font-size:13px;font-weight:600}
+  .hotboard{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px 18px;margin-bottom:16px}
+  .hotboard .t{font-size:13px;font-weight:700;margin-bottom:10px}
+  .hotboard .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f3f4f6}
+  .hotboard .row:last-child{border-bottom:none}
+  .hotboard .rank{width:20px;height:20px;border-radius:6px;background:#f3f4f6;color:#6b7280;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .hotboard .rank.top{background:#e11d48;color:#fff}
+  .hotboard .tag{font-size:11px;border-radius:4px;padding:1px 5px}
+  .hotboard .tag.热{background:#fee2e2;color:#e11d48}
+  .hotboard .tag.沸{background:#ffedd5;color:#ea580c}
+  .hotboard .tag.新{background:#dcfce7;color:#16a34a}
+  .hotboard .heat{margin-left:auto;font-size:11px;color:#9ca3af}
+  .post{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:12px}
+  .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .post-avatar{width:42px;height:42px;border-radius:50%;background:#ffe4e6;color:#e11d48;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .post-head strong{font-size:14px;display:flex;align-items:center;gap:5px}
+  .vbadge{background:#e11d48;color:#fff;font-size:9px;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+  .post-head span{font-size:12px;color:#9ca3af;display:block}
+  .text{font-size:14px;line-height:1.65;margin-bottom:10px}
+  .pimg{font-size:44px;background:#f9fafb;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px}
+  .post-stats{display:flex;gap:22px;font-size:13px;color:#6b7280;border-top:1px solid #f3f4f6;padding-top:10px}
+  .post-stats b{font-weight:600}
+  .adpost{background:#fff5f7;border:1px solid #fecdd3}
+  .adbtn{display:inline-block;background:#e11d48;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;margin-top:4px}
+  .site-nav{border-top:1px solid #e5e7eb;background:#fff;margin-top:40px;padding:22px 20px}
+  .site-nav .fwrap{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .site-nav .ftitle{font-size:12px;color:#9ca3af}
+  .site-nav a{font-size:13px;color:#374151;border:1px solid #e5e7eb;border-radius:999px;padding:6px 14px}
+  .site-nav a:hover{border-color:#cbd5e1;background:#f9fafb}
 </style>
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">📱 微视界</div>
-  <div class="who" th:if="${currentUser != null}">
-    <b th:text="${currentUser.displayName}"></b>
-    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  <div class="logo"><span class="m">微</span>微视界</div>
+  <nav><a class="active" href="/">推荐</a><a href="#">关注</a><a href="#">热榜</a></nav>
+  <div class="who">
+    <th:block th:if="${consumer != null}">
+      <b th:text="${consumer.label}"></b>
+      <a th:href="@{/api/auth/logout}">退出</a>
+    </th:block>
+    <th:block th:if="${consumer == null}">
+      <a th:href="@{/login}">登录</a>
+      <a th:href="@{/register}">注册</a>
+    </th:block>
   </div>
-  <div class="who" th:if="${currentUser == null}"><a href="http://localhost:8080/login?redirect=http://localhost:8084/">登录</a></div>
+  <a class="post-btn" th:href="@{/login}">发布</a>
 </div>
+
 <div class="wrap">
+  <div class="composer">
+    <div class="ava">微</div>
+    <span class="hint" th:if="${consumer == null}">登录后分享此刻…</span>
+    <span class="hint" th:if="${consumer != null}">分享此刻的想法…</span>
+    <a th:href="@{/login}" th:if="${consumer == null}">登录</a>
+  </div>
+
+  <div class="hotboard">
+    <div class="t">🔥 热搜榜</div>
+    <div class="row"><span class="rank top">1</span><span># 周末去哪儿</span><span class="tag 热">热</span><span class="heat">280 万热度</span></div>
+    <div class="row"><span class="rank top">2</span><span># 我的城市角落</span><span class="tag 热">热</span><span class="heat">140 万热度</span></div>
+    <div class="row"><span class="rank top">3</span><span># 今天也要好好吃饭</span><span class="tag 沸">沸</span><span class="heat">98 万热度</span></div>
+    <div class="row"><span class="rank">4</span><span># 冬日第一场雪</span><span class="tag 新">新</span><span class="heat">62 万热度</span></div>
+  </div>
+
   <th:block th:each="p, stat : ${items}">
-    <div class="post">
-      <div class="avatar" th:text="${p.avatar}"></div>
-      <div class="pbody">
-        <div class="author" th:text="${p.author}"></div>
-        <div class="text" th:text="${p.text}"></div>
-        <div class="pimg" th:text="${p.image}"></div>
-        <div class="actions">👍 <span th:text="${p.likes}"></span> · 转发 · 评论</div>
-        <div class="time" th:text="${p.time}"></div>
+    <article class="post">
+      <div class="post-head">
+        <div class="post-avatar" th:text="${#strings.substring(p.author,0,1)}">微</div>
+        <div><strong th:text="${p.author}"><span class="vbadge" th:if="${stat.index % 4 == 0}">V</span></strong><span th:text="${p.time}"></span></div>
       </div>
-    </div>
-    <div class="post adpost" th:if="${stat.index == 2 && ad != null && ad.adId() != null}">
-      <div class="avatar">📢</div>
-      <div class="pbody">
-        <div class="author">推广 · <span th:text="${ad.title()}"></span></div>
-        <div class="text" th:text="${ad.material()}"></div>
-        <a class="adbtn" th:href="@{/ad/click(adId=${ad.adId()})}">查看详情 →</a>
+      <div class="text" th:text="${p.text}"></div>
+      <div class="pimg" th:text="${p.image}"></div>
+      <div class="post-stats">
+        <span>♡ <b th:text="${p.likes}"></b></span>
+        <span>◯ <b th:text="${stat.index * 9 + 4}"></b></span>
+        <span>↗ <b th:text="${stat.index * 3 + 2}"></b></span>
       </div>
-    </div>
+    </article>
+    <article class="post adpost" th:if="${stat.index == 2 && ad != null && ad.adId() != null}">
+      <div class="post-head"><div class="post-avatar">推</div><div><strong>推广</strong></div></div>
+      <div class="text" th:text="${ad.title()}"></div>
+      <div class="text" style="color:#6b7280" th:text="${ad.material()}"></div>
+      <a class="adbtn" th:href="@{/ad/click(adId=${ad.adId()})}" target="_blank" rel="noopener">查看详情</a>
+    </article>
   </th:block>
-  <div class="post" th:if="${ad == null || ad.adId() == null}" style="color:#9ca3af;justify-content:center">信息流广告位 · 暂无可投广告</div>
+  <div class="post" th:if="${ad == null || ad.adId() == null}" style="color:#9ca3af;text-align:center">信息流广告位 · 暂无可投广告</div>
 </div>
+
+<footer class="site-nav">
+  <div class="fwrap">
+    <span class="ftitle">生态站点</span>
+    <a href="http://localhost:8080/" target="sso">导航中心</a>
+    <a href="http://localhost:8081/" target="ecom">电商</a>
+    <a href="http://localhost:8082/" target="platform">广告平台</a>
+    <a href="http://localhost:8083/" target="news">新闻</a>
+    <a href="http://localhost:8085/" target="douyin">抖音</a>
+  </div>
+</footer>
 </body>
 </html>

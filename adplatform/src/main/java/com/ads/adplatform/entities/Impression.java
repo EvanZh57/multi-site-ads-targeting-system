@@ -19,7 +19,7 @@ public class Impression {
 
     public Long slotId;
 
-    public Long userId;
+    public String uid2;
 
     public Long mediaMemberId;
 
@@ -27,10 +27,10 @@ public class Impression {
 
     public Impression() {}
 
-    public Impression(Long adId, Long slotId, Long userId, Long mediaMemberId) {
+    public Impression(Long adId, Long slotId, String uid2, Long mediaMemberId) {
         this.adId = adId;
         this.slotId = slotId;
-        this.userId = userId;
+        this.uid2 = uid2;
         this.mediaMemberId = mediaMemberId;
         this.time = com.ads.common.Time.now();
     }

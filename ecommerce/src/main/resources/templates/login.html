@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="'登录 · ' + ${siteName}">登录</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.08);padding:40px;width:100%;max-width:400px}
+  .brand{font-size:20px;font-weight:700;color:#ea580c;margin-bottom:6px}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:24px}
+  label{display:block;font-size:13px;color:#374151;margin:16px 0 6px;font-weight:600}
+  input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px}
+  input:focus{outline:none;border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.12)}
+  .btn{width:100%;margin-top:22px;padding:11px;background:#ea580c;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+  .err{color:#dc2626;font-size:13px;margin-top:12px}
+  .foot{margin-top:18px;text-align:center;font-size:13px;color:#6b7280}
+  .foot a{color:#ea580c;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand" th:text="${siteName}"></div>
+  <div class="sub">登录你的账号</div>
+  <form method="post" th:action="@{/api/auth/login}">
+    <input type="hidden" name="redirect" th:value="${redirect}">
+    <label>邮箱或手机号</label>
+    <input type="text" name="account" placeholder="如 alice@example.com 或 13800000000" autocomplete="username" th:value="${rememberedAccount}" required autofocus>
+    <label>密码</label>
+    <input type="password" name="password" placeholder="请输入密码" autocomplete="current-password" th:value="${rememberedPassword}" required>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:#374151;cursor:pointer">
+      <input type="checkbox" name="rememberPassword" value="true" style="width:auto;margin:0"> 记住密码
+    </label>
+    <button class="btn" type="submit">登 录</button>
+    <div class="err" th:if="${error}" th:text="${error}"></div>
+  </form>
+  <div class="foot">还没有账号？<a th:href="@{/register}">立即注册</a></div>
+</div>
+</body>
+</html>

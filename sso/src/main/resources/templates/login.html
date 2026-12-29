@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>登录 · 统一认证中心</title>
+<title>运营账号登录</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -16,32 +16,31 @@
   .btn{width:100%;margin-top:22px;padding:11px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
   .btn:hover{background:#4338ca}
   .err{color:#dc2626;font-size:13px;margin-top:12px}
-  .foot{margin-top:18px;text-align:center;font-size:13px;color:#6b7280}
-  .foot a{color:#4f46e5;text-decoration:none}
   .hint{margin-top:20px;background:#f9fafb;border:1px dashed #e5e7eb;border-radius:8px;padding:12px;font-size:12px;color:#6b7280;line-height:1.8}
   .hint b{color:#374151}
 </style>
 </head>
 <body>
 <div class="card">
-  <div class="brand">统一认证中心 · SSO</div>
-  <div class="sub">登录一次，即可访问电商 / 广告平台 / 新闻 / 微博 / 抖音</div>
+  <div class="brand">运营账号登录</div>
+  <div class="sub">系统管理员、广告投放商、广告位提供者在此登录。运营账号由系统预置，不开放注册。</div>
   <form method="post" th:action="@{/api/auth/login}">
     <input type="hidden" name="redirect" th:value="${redirect}">
     <label>用户名</label>
-    <input type="text" name="username" placeholder="请输入用户名" required autofocus>
+    <input type="text" name="username" placeholder="请输入用户名" autocomplete="username" th:value="${rememberedAccount}" required autofocus>
     <label>密码</label>
-    <input type="password" name="password" placeholder="请输入密码" required>
+    <input type="password" name="password" placeholder="请输入密码" autocomplete="current-password" th:value="${rememberedPassword}" required>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;color:#374151;cursor:pointer">
+      <input type="checkbox" name="rememberPassword" value="true" style="width:auto;margin:0"> 记住密码
+    </label>
     <button class="btn" type="submit">登 录</button>
     <div class="err" th:if="${error}" th:text="${error}"></div>
   </form>
-  <div class="foot">还没有账号？<a th:href="@{/register(redirect=${redirect})}">立即注册</a></div>
   <div class="hint">
-    <b>演示账号：</b><br>
+    <b>运营账号：</b><br>
     admin / admin123（系统管理员）<br>
     merchant1 / 123456（广告投放商）<br>
-    media_news · media_weibo · media_douyin / 123456（广告位提供者）<br>
-    alice · bob / 123456（普通消费者）
+    media_news · media_weibo · media_douyin / 123456（广告位提供者）
   </div>
 </div>
 </body>

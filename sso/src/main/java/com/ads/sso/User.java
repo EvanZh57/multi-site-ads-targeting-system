@@ -23,6 +23,9 @@ public class User {
 
     public String displayName;
 
+    /** 会话版本：每次登录自增，用于把上一处登录的旧会话踢下线。 */
+    public long sessionVersion = 0;
+
     public User() {}
 
     public User(String username, String passwordHash, String displayName) {

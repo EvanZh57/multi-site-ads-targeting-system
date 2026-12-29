@@ -42,12 +42,12 @@ public class MediaAdClient {
         return h;
     }
 
-    /** 带用户标识向平台请求最相关的广告。 */
-    public Contracts.AdServe requestAd(long userId) {
+    /** 带 uid2（伪匿名身份）向平台请求最相关的广告。 */
+    public Contracts.AdServe requestAd(String uid2) {
         try {
             HttpEntity<Void> entity = new HttpEntity<>(headers());
             ResponseEntity<Contracts.AdServe> resp = rest.exchange(
-                    baseUrl + "/api/ad?userId=" + userId + "&slotId=" + slotId,
+                    baseUrl + "/api/ad?uid2=" + urlEncode(uid2) + "&slotId=" + slotId,
                     HttpMethod.GET, entity, Contracts.AdServe.class);
             return resp.getBody();
         } catch (Exception e) {
@@ -56,12 +56,21 @@ public class MediaAdClient {
     }
 
     /** 上报曝光/点击（用于结算）。 */
-    public void track(String type, Long adId, long userId) {
+    public void track(String type, Long adId, String uid2) {
         if (adId == null) return;
         try {
             rest.postForObject(baseUrl + "/api/track",
-                    new HttpEntity<>(new Contracts.Track(type, adId, slotId, userId), headers()), Map.class);
+                    new HttpEntity<>(new Contracts.Track(type, adId, slotId, uid2), headers()), Map.class);
         } catch (Exception ignored) {
+        }
+    }
+
+    private String urlEncode(String s) {
+        if (s == null) return "";
+        try {
+            return java.net.URLEncoder.encode(s, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return s;
         }
     }
 }

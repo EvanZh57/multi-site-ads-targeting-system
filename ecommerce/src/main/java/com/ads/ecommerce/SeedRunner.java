@@ -33,6 +33,14 @@ public class SeedRunner implements CommandLineRunner {
             seed("家用电器");
             seed("运动户外");
             seed("汽车用品");
+            Categories.Category c1 = Categories.byId(1L);
+            productRepo.save(new Product("智能手表 Pro", c1.id(), c1.name(), 1299, "血氧监测 运动记录 两周续航", "⌚", 1200));
+            Categories.Category c5 = Categories.byId(5L);
+            productRepo.save(new Product("氨基酸洗面奶", c5.id(), c5.name(), 59, "温和清洁 敏感肌可用", "🧴", 2900));
+            Categories.Category c7 = Categories.byId(7L);
+            productRepo.save(new Product("加厚防滑瑜伽垫", c7.id(), c7.name(), 89, "加厚防滑 静音减震", "🧘", 800));
+            Categories.Category c6 = Categories.byId(6L);
+            productRepo.save(new Product("智能空气炸锅", c6.id(), c6.name(), 399, "无油低脂 一键烹饪", "🍟", 1500));
         }
     }
 

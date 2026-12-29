@@ -29,6 +29,12 @@
   .formgrid label{display:block;font-size:12px;color:#374151;margin-bottom:4px;font-weight:600}
   .formgrid input,.formgrid select,.formgrid textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:7px;font-size:13px}
   .full{grid-column:1/-1}
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 4px}
+  .kpi .box{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px}
+  .kpi .num{font-size:22px;font-weight:700;color:#7c3aed}
+  .kpi .lbl{font-size:12px;color:#6b7280}
+  .msg{margin:12px 0;padding:10px 14px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;border-radius:8px;font-size:13px}
+  .btn-red{background:#dc2626}
 </style>
 </head>
 <body>
@@ -41,6 +47,14 @@
 <div class="wrap">
   <h1>广告投放商工作台</h1>
   <p class="lead">创建广告投放、提交审核、查看曝光/点击/花费数据。</p>
+
+  <div class="msg" th:if="${msg}" th:text="${msg}"></div>
+  <div class="kpi">
+    <div class="box"><div class="num" th:text="${totalImpressions}"></div><div class="lbl">总曝光</div></div>
+    <div class="box"><div class="num" th:text="${totalClicks}"></div><div class="lbl">总点击</div></div>
+    <div class="box"><div class="num">¥<span th:text="${#numbers.formatDecimal(totalCost,1,2)}"></span></div><div class="lbl">总花费</div></div>
+    <div class="box"><div class="num">¥<span th:text="${#numbers.formatDecimal(totalRemaining,1,2)}"></span></div><div class="lbl">剩余预算</div></div>
+  </div>
 
   <h2>① 新建广告（提交平台审核）</h2>
   <div class="card">
@@ -73,6 +87,7 @@
         <td>
           <span class="badge" th:classappend="${a.status=='APPROVED'} ? 'b-green' : (${a.status=='REJECTED'} ? 'b-red' : 'b-yellow')" th:text="${a.status}"></span>
           <span class="badge b-gray" th:if="${a.paused}">已暂停</span>
+          <div th:if="${a.status=='REJECTED' && a.reviewComment != null && a.reviewComment != ''}" style="font-size:12px;color:#b91c1c;margin-top:4px" th:text="'驳回原因：' + ${a.reviewComment}"></div>
         </td>
         <td th:text="${a.impressions}"></td>
         <td th:text="${a.clicks}"></td>
@@ -86,6 +101,10 @@
           <form class="inline" th:if="${a.paused}" method="post" th:action="@{/advertiser/ads/resume}">
             <input type="hidden" name="adId" th:value="${a.id}">
             <button class="btn btn-purple">恢复</button>
+          </form>
+          <form class="inline" method="post" th:action="@{/advertiser/ads/delete}" onsubmit="return confirm('确定删除这条广告？')">
+            <input type="hidden" name="adId" th:value="${a.id}">
+            <button class="btn btn-red">删除</button>
           </form>
         </td>
       </tr>

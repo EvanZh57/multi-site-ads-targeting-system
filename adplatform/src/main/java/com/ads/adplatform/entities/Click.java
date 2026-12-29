@@ -19,7 +19,7 @@ public class Click {
 
     public Long slotId;
 
-    public Long userId;
+    public String uid2;
 
     public Long mediaMemberId;
 
@@ -27,10 +27,10 @@ public class Click {
 
     public Click() {}
 
-    public Click(Long adId, Long slotId, Long userId, Long mediaMemberId) {
+    public Click(Long adId, Long slotId, String uid2, Long mediaMemberId) {
         this.adId = adId;
         this.slotId = slotId;
-        this.userId = userId;
+        this.uid2 = uid2;
         this.mediaMemberId = mediaMemberId;
         this.time = com.ads.common.Time.now();
     }

@@ -1,0 +1,163 @@
+package com.ads.common;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * 消费站点的本地注册登录控制器（first-party）。
+ * 提供「记住密码」一个选项，同时保留账号与密码；各站记住的内容按站点隔离。
+ */
+@Controller
+@ConditionalOnProperty(name = "app.consumer-login", havingValue = "true")
+public class SiteAuthController {
+
+    private final SiteUserRepo repo;
+    private final Uid2OperatorClient uid2Client;
+
+    @Value("${app.site.name:本站}")
+    private String siteName;
+
+    @Value("${spring.application.name}")
+    private String siteId;
+
+    public SiteAuthController(SiteUserRepo repo, Uid2OperatorClient uid2Client) {
+        this.repo = repo;
+        this.uid2Client = uid2Client;
+    }
+
+    @GetMapping("/login")
+    public String login(@RequestParam(required = false) String redirect, HttpServletRequest req, Model m) {
+        m.addAttribute("siteName", siteName);
+        m.addAttribute("redirect", redirect == null ? "" : redirect);
+        m.addAttribute("rememberedAccount", getRemembered(req, Contracts.rememberAccountCookie(siteId)));
+        m.addAttribute("rememberedPassword", getRemembered(req, Contracts.rememberPasswordCookie(siteId)));
+        return "login";
+    }
+
+    @GetMapping("/register")
+    public String register(@RequestParam(required = false) String redirect, Model m) {
+        m.addAttribute("siteName", siteName);
+        m.addAttribute("redirect", redirect == null ? "" : redirect);
+        return "register";
+    }
+
+    @PostMapping("/api/auth/register")
+    public String doRegister(@RequestParam String account,
+                             @RequestParam String password,
+                             @RequestParam(required = false) String displayName,
+                             @RequestParam(required = false) String redirect,
+                             HttpServletResponse resp, Model m) {
+        Uid2.Normalized n = Uid2.normalize(account);
+        String err = null;
+        if (n == null) err = "邮箱或手机号格式不正确";
+        else if (password == null || password.length() < 4) err = "密码至少 4 位";
+        else if (repo.findByAccount(n.value()) != null) err = "该账号已在本站注册";
+        if (err != null) {
+            m.addAttribute("error", err);
+            m.addAttribute("siteName", siteName);
+            m.addAttribute("redirect", redirect == null ? "" : redirect);
+            return "register";
+        }
+        String label = Uid2.maskedDisplay(n.type(), account);
+        String name = (displayName == null || displayName.isBlank()) ? label : displayName;
+        repo.save(new SiteUser(n.value(), PasswordHash.hash(password), name, label));
+        setUid2Cookie(resp, account);
+        return "redirect:" + safe(redirect);
+    }
+
+    @PostMapping("/api/auth/login")
+    public String doLogin(@RequestParam String account,
+                          @RequestParam String password,
+                          @RequestParam(required = false) boolean rememberPassword,
+                          @RequestParam(required = false) String redirect,
+                          HttpServletResponse resp, Model m) {
+        Uid2.Normalized n = Uid2.normalize(account);
+        SiteUser u = (n == null) ? null : repo.findByAccount(n.value());
+        if (u == null || !PasswordHash.verify(password, u.passwordHash)) {
+            m.addAttribute("error", "账号或密码错误");
+            m.addAttribute("siteName", siteName);
+            m.addAttribute("redirect", redirect == null ? "" : redirect);
+            return "login";
+        }
+        if (rememberPassword) setRemembered(resp, account, password);
+        else clearRemembered(resp);
+        setUid2Cookie(resp, account);
+        return "redirect:" + safe(redirect);
+    }
+
+    @GetMapping("/api/auth/logout")
+    public String logout(HttpServletResponse resp) {
+        Cookie c = new Cookie(Contracts.UID2_COOKIE, "");
+        c.setPath("/");
+        c.setMaxAge(0);
+        resp.addCookie(c);
+        return "redirect:/";
+    }
+
+    private void setUid2Cookie(HttpServletResponse resp, String emailOrPhone) {
+        String token = uid2Client.exchange(emailOrPhone);
+        if (token == null) return;
+        Cookie c = new Cookie(Contracts.UID2_COOKIE, token);
+        c.setPath("/");
+        // 会话 Cookie：关闭浏览器即失效
+        c.setMaxAge(-1);
+        c.setHttpOnly(true);
+        resp.addCookie(c);
+    }
+
+    private void setRemembered(HttpServletResponse resp, String account, String password) {
+        setRememberedCookie(resp, Contracts.rememberAccountCookie(siteId), account);
+        setRememberedCookie(resp, Contracts.rememberPasswordCookie(siteId), password);
+    }
+
+    private void setRememberedCookie(HttpServletResponse resp, String name, String value) {
+        Cookie c = new Cookie(name, URLEncoder.encode(value, StandardCharsets.UTF_8));
+        c.setPath("/");
+        c.setMaxAge(365 * 24 * 3600);
+        resp.addCookie(c);
+    }
+
+    private void clearRemembered(HttpServletResponse resp) {
+        removeCookie(resp, Contracts.rememberAccountCookie(siteId));
+        removeCookie(resp, Contracts.rememberPasswordCookie(siteId));
+    }
+
+    private void removeCookie(HttpServletResponse resp, String name) {
+        Cookie c = new Cookie(name, "");
+        c.setPath("/");
+        c.setMaxAge(0);
+        resp.addCookie(c);
+    }
+
+    private String getRemembered(HttpServletRequest req, String name) {
+        Cookie[] cs = req.getCookies();
+        if (cs != null) {
+            for (Cookie c : cs) {
+                if (name.equals(c.getName())) {
+                    try {
+                        return URLDecoder.decode(c.getValue(), StandardCharsets.UTF_8);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+        }
+        return "";
+    }
+
+    private String safe(String redirect) {
+        if (redirect != null && redirect.startsWith("http://localhost")) return redirect;
+        return "/";
+    }
+}

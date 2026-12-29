@@ -22,3 +22,8 @@ app:
   ad-platform:
     base-url: http://localhost:8082
     api-key: ecom-api-key-2026
+  uid2-operator:
+    base-url: http://localhost:8080
+  consumer-login: true
+  site:
+    name: 优选商城

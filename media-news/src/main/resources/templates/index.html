@@ -3,60 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>每日新闻 · 媒体网站</title>
+<title>每日新闻</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937}
-  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
-  .logo{font-weight:800;font-size:18px;color:#2563eb}
-  .who{font-size:13px;color:#6b7280}
-  .who a{color:#2563eb;text-decoration:none;margin-left:10px}
-  .wrap{max-width:760px;margin:20px auto;padding:0 20px}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:13px 28px;display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:20}
+  .logo{font-weight:800;font-size:19px;color:#2563eb;display:flex;align-items:center;gap:8px}
+  .logo .m{width:30px;height:30px;border-radius:8px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  .topbar nav{display:flex;gap:18px}
+  .topbar nav a{font-size:14px;color:#4b5563}
+  .topbar nav a.active{color:#2563eb;font-weight:700}
+  .who{margin-left:auto;font-size:13px;color:#6b7280;white-space:nowrap}
+  .who a{color:#2563eb;margin-left:10px}
+  .sub-btn{background:#2563eb;color:#fff;font-size:13px;padding:8px 16px;border-radius:999px;font-weight:600}
+  .wrap{max-width:820px;margin:0 auto;padding:20px 20px}
+  .topics{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .topics a{font-size:12px;color:#2563eb;background:#eff6ff;border-radius:999px;padding:5px 12px}
+  .topics a.hot{color:#fff;background:#2563eb}
   .adslot{margin-bottom:18px;border-radius:12px;overflow:hidden}
-  .adcard{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;padding:18px 20px;text-decoration:none}
+  .adcard{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;padding:18px 20px}
   .adimg{font-size:40px}
   .adinfo{flex:1}
   .adtag{display:inline-block;font-size:11px;background:rgba(255,255,255,.25);border-radius:6px;padding:2px 8px;margin-bottom:6px}
   .adtitle{font-size:16px;font-weight:700;margin-bottom:4px}
   .admat{font-size:13px;opacity:.9}
   .adcta{background:#fff;color:#2563eb;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}
-  .adslot.empty{background:#fff;border:1px dashed #cbd5e1;color:#94a3b8;text-align:center;padding:26px;font-size:13px}
-  .article{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;margin-bottom:12px}
-  .cat{display:inline-block;font-size:12px;color:#2563eb;background:#dbeafe;border-radius:6px;padding:2px 8px;margin-bottom:8px}
-  .article h3{font-size:17px;margin-bottom:8px}
-  .article p{font-size:14px;color:#4b5563;line-height:1.6}
-  .meta{margin-top:10px;font-size:12px;color:#9ca3af}
+  .adslot.empty{background:#fff;border:1px dashed #cbd5e1;color:#94a3b8;text-align:center;padding:24px;font-size:13px;border-radius:12px}
+  .article{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-bottom:12px}
+  .article .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cat{font-size:12px;color:#2563eb;background:#eff6ff;border-radius:6px;padding:2px 8px}
+  .article h3{font-size:18px;line-height:1.4;margin-bottom:8px}
+  .article p{font-size:14px;color:#4b5563;line-height:1.7}
+  .article .foot{display:flex;align-items:center;gap:16px;margin-top:12px;font-size:12px;color:#9ca3af}
+  .article .foot .stat{display:flex;align-items:center;gap:4px}
+  .newsletter{margin-top:22px;background:#111827;color:#fff;border-radius:14px;padding:24px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .newsletter strong{font-size:17px;display:block;margin-bottom:4px}
+  .newsletter p{font-size:13px;color:#9ca3af}
+  .newsletter .sub{background:#2563eb;color:#fff;padding:9px 20px;border-radius:999px;font-size:13px;font-weight:600}
+  .site-nav{border-top:1px solid #e5e7eb;background:#fff;margin-top:40px;padding:22px 20px}
+  .site-nav .fwrap{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .site-nav .ftitle{font-size:12px;color:#9ca3af}
+  .site-nav a{font-size:13px;color:#374151;border:1px solid #e5e7eb;border-radius:999px;padding:6px 14px}
+  .site-nav a:hover{border-color:#cbd5e1;background:#f9fafb}
 </style>
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">📰 每日新闻</div>
-  <div class="who" th:if="${currentUser != null}">
-    <b th:text="${currentUser.displayName}"></b>
-    <a href="http://localhost:8080/api/auth/logout">退出</a>
+  <div class="logo"><span class="m">镜</span>每日新闻</div>
+  <nav>
+    <a class="active" href="/">首页</a><a href="#">科技</a><a href="#">文化</a><a href="#">生活</a><a href="#">城市</a>
+  </nav>
+  <div class="who">
+    <th:block th:if="${consumer != null}">
+      <b th:text="${consumer.label}"></b>
+      <a th:href="@{/api/auth/logout}">退出</a>
+    </th:block>
+    <th:block th:if="${consumer == null}">
+      <a th:href="@{/login}">登录</a>
+      <a th:href="@{/register}">注册</a>
+    </th:block>
   </div>
-  <div class="who" th:if="${currentUser == null}"><a href="http://localhost:8080/login?redirect=http://localhost:8083/">登录</a></div>
+  <a class="sub-btn" href="#">订阅</a>
 </div>
+
 <div class="wrap">
+  <div class="topics">
+    <a class="hot" href="#"># 今日要闻</a>
+    <a href="#"># 科技前沿</a>
+    <a href="#"># 城市生活</a>
+    <a href="#"># 文化观察</a>
+    <a href="#"># 出行</a>
+  </div>
+
   <div class="adslot" th:if="${ad != null && ad.adId() != null}">
-    <a class="adcard" th:href="@{/ad/click(adId=${ad.adId()})}">
+    <a class="adcard" th:href="@{/ad/click(adId=${ad.adId()})}" target="_blank" rel="noopener">
       <div class="adimg" th:text="${ad.image()}">📱</div>
       <div class="adinfo">
         <span class="adtag">广告</span>
         <div class="adtitle" th:text="${ad.title()}"></div>
         <div class="admat" th:text="${ad.material()}"></div>
       </div>
-      <div class="adcta">查看详情 →</div>
+      <div class="adcta">查看详情</div>
     </a>
   </div>
   <div class="adslot empty" th:if="${ad == null || ad.adId() == null}">广告位 · 新闻首页横幅（暂无可投广告）</div>
 
-  <div class="article" th:each="a : ${items}">
-    <span class="cat" th:text="${a.category}"></span>
+  <article class="article" th:each="a, stat : ${items}">
+    <div class="head"><span class="cat" th:text="${a.category}"></span><span style="font-size:12px;color:#9ca3af" th:text="${2 + #strings.length(a.body) / 20} + ' 分钟阅读'"></span></div>
     <h3 th:text="${a.title}"></h3>
     <p th:text="${a.body}"></p>
-    <div class="meta"><span th:text="${a.author}"></span> · <span th:text="${a.time}"></span></div>
+    <div class="foot">
+      <span th:text="${a.author}"></span>
+      <span th:text="${a.time}"></span>
+      <span class="stat">💬 <span th:text="${stat.index * 7 + 3}"></span></span>
+      <span class="stat">👁 <span th:text="${stat.index * 120 + 68}"></span></span>
+    </div>
+  </article>
+
+  <div class="newsletter">
+    <div><strong>每日早报，送到你的收件箱</strong><p>每天 7 点，一份精选新闻摘要。</p></div>
+    <a class="sub" href="#">订阅</a>
   </div>
 </div>
+
+<footer class="site-nav">
+  <div class="fwrap">
+    <span class="ftitle">生态站点</span>
+    <a href="http://localhost:8080/" target="sso">导航中心</a>
+    <a href="http://localhost:8081/" target="ecom">电商</a>
+    <a href="http://localhost:8082/" target="platform">广告平台</a>
+    <a href="http://localhost:8084/" target="weibo">微博</a>
+    <a href="http://localhost:8085/" target="douyin">抖音</a>
+  </div>
+</footer>
 </body>
 </html>

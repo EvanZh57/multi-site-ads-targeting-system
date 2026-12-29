@@ -3,47 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>多站点广告精准投放 · 导航</title>
+<title>多站点导航</title>
 <style>
+  :root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;min-height:100vh}
-  .top{background:#fff;border-bottom:1px solid #e5e7eb;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
-  .logo{font-weight:700;font-size:18px;color:#4f46e5}
-  .user{font-size:14px;color:#6b7280}
-  .user a{color:#4f46e5;text-decoration:none;margin-left:12px}
-  .wrap{max-width:900px;margin:0 auto;padding:32px 20px}
-  h1{font-size:24px;margin-bottom:8px}
-  .lead{color:#6b7280;font-size:14px;margin-bottom:28px;line-height:1.7}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-  .site{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;text-decoration:none;color:inherit;display:block;transition:.15s}
-  .site:hover{border-color:#4f46e5;box-shadow:0 6px 20px rgba(79,70,229,.10);transform:translateY(-2px)}
-  .site .name{font-weight:700;font-size:16px;color:#4f46e5;margin-bottom:6px}
-  .site .desc{font-size:13px;color:#6b7280;line-height:1.6}
-  .site .url{font-size:12px;color:#9ca3af;margin-top:10px}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f6f7f9;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .nav{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:15px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.02em}
+  .brand .dot{color:#4f46e5}
+  .nav-user{font-size:13px;color:var(--muted)}
+  .nav-user b{color:var(--ink);font-weight:600}
+  .nav-user a{color:#4f46e5;text-decoration:none;margin-left:12px;font-weight:600}
+  .wrap{max-width:1060px;margin:0 auto;padding:40px 24px 64px}
+  .section-title{font-size:14px;font-weight:700;color:var(--ink);margin:8px 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .site{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;display:block;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+  .site:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(17,24,39,.08);border-color:#cbd5e1}
+  .site .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .site .icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .site .name{font-weight:700;font-size:16px}
+  .site .url{font-size:12px;color:#9ca3af}
+  .site .desc{font-size:13px;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="logo">多站点广告精准投放系统</div>
-  <div class="user" th:if="${currentUser != null}">
-    当前用户：<b th:text="${currentUser.displayName}"></b>（<span th:text="${currentUser.username}"></span>）
+<div class="nav">
+  <div class="brand">多站点导航<span class="dot">.</span></div>
+  <div class="nav-user" th:if="${currentUser != null}">
+    运营账号 <b th:text="${currentUser.displayName}"></b>
     <a href="/api/auth/logout">退出</a>
   </div>
-  <div class="user" th:if="${currentUser == null}">
-    未登录 <a href="/login">去登录</a>
+  <div class="nav-user" th:if="${currentUser == null}">
+    <a href="/login">运营账号登录</a>
   </div>
 </div>
+
 <div class="wrap">
-  <h1>选择要访问的站点</h1>
-  <p class="lead" th:if="${currentUser != null}">
-    已以 <b th:text="${currentUser.username}"></b> 身份登录——到电商浏览商品，再到媒体站，就能看到「精准」推荐的广告。
-  </p>
-  <p class="lead" th:if="${currentUser == null}">请先登录，体验跨站单点登录与精准广告。</p>
+  <div class="section-title">选择站点</div>
   <div class="grid">
-    <a class="site" th:each="s : ${sites}" th:href="${s.url}">
-      <div class="name" th:text="${s.name}"></div>
+    <a class="site" th:each="s : ${sites}" th:href="${s.url}" target="_blank" rel="noopener">
+      <div class="head">
+        <div class="icon" th:style="'background:' + ${s.color} + '1a'" th:text="${s.icon}"></div>
+        <div>
+          <div class="name" th:text="${s.name}"></div>
+          <div class="url" th:text="${s.url}"></div>
+        </div>
+      </div>
       <div class="desc" th:text="${s.desc}"></div>
-      <div class="url" th:text="${s.url}"></div>
     </a>
   </div>
 </div>

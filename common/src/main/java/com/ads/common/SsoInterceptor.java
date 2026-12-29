@@ -10,49 +10,59 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
- * 单点登录拦截器：校验共享 Cookie 里的 JWT，未登录则重定向到 SSO 登录页。
- * 跨站 API（/api/**）与静态资源放行，由各接口自行用会员密钥鉴权。
+ * 身份解析拦截器：把两种身份解析出来放进请求属性，不做强制跳转。
+ *   - 运营账号：sso_token Cookie（管理员/投放商/广告位提供者），见 {@link CurrentUser}；
+ *   - 消费者伪匿名身份：uid2_token Cookie（UID2.0 风格），见 {@link Uid2Identity}。
+ * 需要登录的保护页面由各控制器自行判定并跳转。
  */
 public class SsoInterceptor implements HandlerInterceptor {
 
     public static final String ATTR = "currentUser";
-
-    private final String ssoBaseUrl;
-
-    public SsoInterceptor(String ssoBaseUrl) {
-        this.ssoBaseUrl = ssoBaseUrl;
-    }
+    public static final String UID2_ATTR = "consumerUid2";
 
     @Override
-    public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) throws Exception {
-        String path = req.getRequestURI();
-        boolean isApi = path.startsWith("/api/");
-        boolean isStatic = path.startsWith("/css/") || path.startsWith("/js/")
-                || path.startsWith("/img/") || path.startsWith("/favicon")
-                || path.startsWith("/error");
-
-        CurrentUser user = resolve(req);
-        if (user != null) {
-            req.setAttribute(ATTR, user);
-            return true;
-        }
-        if (isApi || isStatic) {
-            return true; // API 自行鉴权；静态资源公开
-        }
-        String full = req.getRequestURL().toString();
-        if (req.getQueryString() != null) full += "?" + req.getQueryString();
-        resp.sendRedirect(ssoBaseUrl + "/login?redirect=" + URLEncoder.encode(full, StandardCharsets.UTF_8));
-        return false;
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) {
+        req.setAttribute(UID2_ATTR, resolveUid2(req));
+        req.setAttribute(ATTR, resolve(req));
+        return true;
     }
 
+    /** 解析运营账号身份。 */
     public static CurrentUser resolve(HttpServletRequest req) {
+        String token = cookieValue(req, Contracts.TOKEN_COOKIE);
+        if (token == null) return null;
+        Map<String, Object> claims = Jwt.parse(token, Contracts.SSO_SECRET);
+        return CurrentUser.from(claims);
+    }
+
+    /** 解析消费者 uid2 伪匿名身份。 */
+    public static Uid2Identity resolveUid2(HttpServletRequest req) {
+        String token = cookieValue(req, Contracts.UID2_COOKIE);
+        if (token == null) return null;
+        Map<String, Object> claims = Jwt.parse(token, Contracts.UID2_SECRET);
+        return Uid2Identity.from(claims);
+    }
+
+    /** 跳转到运营账号登录页。 */
+    public static void redirectToLogin(HttpServletRequest req, HttpServletResponse resp, String ssoBaseUrl) {
+        try {
+            String full = req.getRequestURL().toString();
+            if (req.getQueryString() != null) full += "?" + req.getQueryString();
+            resp.sendRedirect(ssoBaseUrl + "/login?redirect=" + URLEncoder.encode(full, StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 读取运营账号令牌原文（用于服务端内省校验）。 */
+    public static String tokenValue(HttpServletRequest req) {
+        return cookieValue(req, Contracts.TOKEN_COOKIE);
+    }
+
+    private static String cookieValue(HttpServletRequest req, String name) {
         Cookie[] cookies = req.getCookies();
         if (cookies == null) return null;
         for (Cookie c : cookies) {
-            if (Contracts.TOKEN_COOKIE.equals(c.getName())) {
-                Map<String, Object> claims = Jwt.parse(c.getValue(), Contracts.SSO_SECRET);
-                return CurrentUser.from(claims);
-            }
+            if (name.equals(c.getName())) return c.getValue();
         }
         return null;
     }

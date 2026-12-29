@@ -16,7 +16,7 @@ public class BehaviorLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    public Long userId;
+    public String uid2;
 
     public Long productId;
 
@@ -33,8 +33,8 @@ public class BehaviorLog {
 
     public BehaviorLog() {}
 
-    public BehaviorLog(Long userId, Long productId, Long categoryId, String categoryName, String keywords, String eventType) {
-        this.userId = userId;
+    public BehaviorLog(String uid2, Long productId, Long categoryId, String categoryName, String keywords, String eventType) {
+        this.uid2 = uid2;
         this.productId = productId;
         this.categoryId = categoryId;
         this.categoryName = categoryName;

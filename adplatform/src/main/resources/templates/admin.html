@@ -112,9 +112,9 @@
   <h2>③ 用户兴趣档案（维护）</h2>
   <div class="card">
     <table>
-      <tr><th>用户ID</th><th>类目</th><th>兴趣权重</th><th>关键词</th><th>更新时间</th></tr>
+      <tr><th>uid2（伪匿名）</th><th>类目</th><th>兴趣权重</th><th>关键词</th><th>更新时间</th></tr>
       <tr th:each="i : ${interests}">
-        <td th:text="${i.userId}"></td>
+        <td><code th:text="${#strings.substring(i.uid2,0,12)}"></code></td>
         <td th:text="${i.categoryName}"></td>
         <td><b th:text="${i.weight}"></b></td>
         <td style="max-width:360px;font-size:12px;color:#6b7280" th:text="${i.keywords}"></td>
@@ -124,7 +124,7 @@
     </table>
     <form class="mini-form" method="post" th:action="@{/admin/interests/update}">
       <span style="font-size:13px;color:#374151">手动设置：</span>
-      <input type="number" name="userId" placeholder="用户ID" required>
+      <input type="text" name="uid2" placeholder="uid2" required>
       <select name="categoryId">
         <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
       </select>
@@ -153,5 +153,25 @@
     </table>
   </div>
 </div>
+<style>
+  .site-nav{border-top:1px solid #e5e7eb;background:#fff;margin-top:44px;padding:26px 20px}
+  .site-nav .fwrap{max-width:1040px;margin:0 auto}
+  .site-nav .ftitle{font-size:12px;color:#9ca3af;margin-bottom:14px}
+  .site-nav .flinks{display:flex;gap:8px;flex-wrap:wrap}
+  .site-nav .flinks a{font-size:13px;color:#374151;text-decoration:none;border:1px solid #e5e7eb;border-radius:999px;padding:7px 15px;transition:border-color .15s,background .15s}
+  .site-nav .flinks a:hover{border-color:#cbd5e1;background:#f9fafb}
+</style>
+<footer class="site-nav">
+  <div class="fwrap">
+    <div class="ftitle">访问其他站点</div>
+    <div class="flinks">
+      <a href="http://localhost:8080/" target="sso">🧭 导航中心</a>
+      <a href="http://localhost:8081/" target="ecom">🛒 电商</a>
+      <a href="http://localhost:8083/" target="news">📰 新闻</a>
+      <a href="http://localhost:8084/" target="weibo">💬 微博</a>
+      <a href="http://localhost:8085/" target="douyin">🎵 抖音</a>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

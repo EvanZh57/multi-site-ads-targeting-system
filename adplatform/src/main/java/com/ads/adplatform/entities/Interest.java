@@ -16,7 +16,9 @@ public class Interest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    public Long userId;
+    /** UID2 伪匿名身份（跨站一致）。 */
+    @Column(nullable = false)
+    public String uid2;
 
     public Long categoryId;
 
@@ -31,8 +33,8 @@ public class Interest {
 
     public Interest() {}
 
-    public Interest(Long userId, Long categoryId, String categoryName) {
-        this.userId = userId;
+    public Interest(String uid2, Long categoryId, String categoryName) {
+        this.uid2 = uid2;
         this.categoryId = categoryId;
         this.categoryName = categoryName;
         this.weight = 0;

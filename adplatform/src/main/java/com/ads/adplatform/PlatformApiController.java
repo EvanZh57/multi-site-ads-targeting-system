@@ -69,13 +69,14 @@ public class PlatformApiController {
         Member m = auth(apiKey);
         if (m == null || !Contracts.MEMBER_ECOMMERCE.equals(m.type)) return err("无效会员密钥");
         int delta = switch (r.eventType() == null ? "view" : r.eventType()) {
+            case "add_cart" -> 4;
             case "click" -> 3;
             case "search" -> 2;
             default -> 1;
         };
-        Interest it = interestRepo.findByUserIdAndCategoryId(r.userId(), r.categoryId());
+        Interest it = interestRepo.findByUid2AndCategoryId(r.uid2(), r.categoryId());
         if (it == null) {
-            it = new Interest(r.userId(), r.categoryId(), r.categoryName());
+            it = new Interest(r.uid2(), r.categoryId(), r.categoryName());
             it = interestRepo.save(it);
         }
         it.weight += delta;
@@ -87,7 +88,7 @@ public class PlatformApiController {
         }
         it.updatedAt = Time.now();
         interestRepo.save(it);
-        return Map.of("ok", true, "userId", r.userId(), "categoryId", r.categoryId(), "weight", it.weight);
+        return Map.of("ok", true, "uid2", r.uid2(), "categoryId", r.categoryId(), "weight", it.weight);
     }
 
     // ---------- 电商 → 平台：提交广告审核 ----------
@@ -122,7 +123,7 @@ public class PlatformApiController {
 
     @GetMapping("/ad")
     public Contracts.AdServe serveAd(@RequestHeader(value = Contracts.API_KEY_HEADER, required = false) String apiKey,
-                                     @RequestParam Long userId,
+                                     @RequestParam String uid2,
                                      @RequestParam Long slotId) {
         Member m = auth(apiKey);
         if (m == null || !Contracts.MEMBER_MEDIA.equals(m.type)) return new Contracts.AdServe(null, null, null, null, null, null, null, 0);
@@ -136,7 +137,7 @@ public class PlatformApiController {
 
         Map<Long, Long> weightByCat = new HashMap<>();
         List<String> userKeywords = new ArrayList<>();
-        for (Interest it : interestRepo.findByUserIdOrderByWeightDesc(userId)) {
+        for (Interest it : interestRepo.findByUid2OrderByWeightDesc(uid2)) {
             weightByCat.put(it.categoryId, it.weight);
             if (it.keywords != null) {
                 for (String k : it.keywords.split("\\s+")) if (!k.isBlank()) userKeywords.add(k);
@@ -173,12 +174,12 @@ public class PlatformApiController {
             price = slot.pricePerClick;
             ad.clicks++;
             slot.clicks++;
-            clickRepo.save(new Click(ad.id, slot.id, t.userId(), m.id));
+            clickRepo.save(new Click(ad.id, slot.id, t.uid2(), m.id));
         } else {
             price = slot.pricePerImpression;
             ad.impressions++;
             slot.impressions++;
-            impressionRepo.save(new Impression(ad.id, slot.id, t.userId(), m.id));
+            impressionRepo.save(new Impression(ad.id, slot.id, t.uid2(), m.id));
         }
         ad.cost += price;
         slot.revenue += price;

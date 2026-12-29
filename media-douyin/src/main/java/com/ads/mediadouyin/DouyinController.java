@@ -1,9 +1,9 @@
 package com.ads.mediadouyin;
 
 import com.ads.common.Contracts;
-import com.ads.common.CurrentUser;
 import com.ads.common.MediaAdClient;
 import com.ads.common.SsoInterceptor;
+import com.ads.common.Uid2Identity;
 import com.ads.mediadouyin.entities.Video;
 import com.ads.mediadouyin.repos.VideoRepo;
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,13 +25,13 @@ public class DouyinController {
 
     @GetMapping("/")
     public String home(HttpServletRequest req, Model m) {
-        CurrentUser u = (CurrentUser) req.getAttribute(SsoInterceptor.ATTR);
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
         m.addAttribute("items", repo.findAll());
         Contracts.AdServe ad = null;
-        if (u != null) {
-            ad = adClient.requestAd(u.id());
+        if (c != null) {
+            ad = adClient.requestAd(c.uid2());
             if (ad != null && ad.adId() != null) {
-                adClient.track("impression", ad.adId(), u.id());
+                adClient.track("impression", ad.adId(), c.uid2());
             }
         }
         m.addAttribute("ad", ad);
@@ -40,8 +40,8 @@ public class DouyinController {
 
     @GetMapping("/ad/click")
     public String adClick(@RequestParam Long adId, HttpServletRequest req) {
-        CurrentUser u = (CurrentUser) req.getAttribute(SsoInterceptor.ATTR);
-        if (u != null) adClient.track("click", adId, u.id());
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c != null) adClient.track("click", adId, c.uid2());
         return "redirect:http://localhost:8081/";
     }
 }
