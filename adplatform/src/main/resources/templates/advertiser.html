@@ -41,7 +41,7 @@
 <div class="topbar">
   <div class="logo">广告平台 · 投放商中心</div>
   <div class="who">投放商：<b th:text="${op.displayName}"></b>（<span th:text="${op.ssoUsername}"></span>）
-    <a th:href="${ssoUrl}/api/auth/logout">退出</a>
+    <a th:href="|${ssoUrl}/api/auth/logout|">退出</a>
   </div>
 </div>
 <div class="wrap">
