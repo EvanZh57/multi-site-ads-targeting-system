@@ -20,7 +20,7 @@ public class SsoClient {
     private final String baseUrl;
 
     public SsoClient(RestTemplate rest,
-                     @Value("${app.sso.base-url:http://localhost:8080}") String baseUrl) {
+                     @Value("${app.sso.internal-url:http://localhost:8080}") String baseUrl) {
         this.rest = rest;
         this.baseUrl = baseUrl;
     }

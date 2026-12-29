@@ -1,0 +1,138 @@
+# 多站点广告精准投放系统 — 生产部署编排
+# 6 个服务 + MySQL + Caddy(反向代理/HTTPS)
+# 域名规划(替换为你的真实域名)：
+#   sso.adtargetpro.site    -> SSO          (内部 8080)
+#   shop.adtargetpro.site   -> 电商          (内部 8081)
+#   ad.adtargetpro.site     -> 广告平台       (内部 8082)
+#   news.adtargetpro.site   -> 新闻          (内部 8083)
+#   weibo.adtargetpro.site  -> 微博          (内部 8084)
+#   douyin.adtargetpro.site -> 抖音          (内部 8085)
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command: --innodb_buffer_pool_size=128M --max_connections=120 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  sso:
+    build:
+      context: .
+      args: { MODULE: sso }
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sso?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_APPLICATION_JSON: '{"app":{"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"ad-platform":{"base-url":"https://ad.adtargetpro.site"},"news":{"base-url":"https://news.adtargetpro.site"},"weibo":{"base-url":"https://weibo.adtargetpro.site"},"douyin":{"base-url":"https://douyin.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  ecommerce:
+    build:
+      context: .
+      args: { MODULE: ecommerce }
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  adplatform:
+    build:
+      context: .
+      args: { MODULE: adplatform }
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/adplatform?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site","internal-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  media-news:
+    build:
+      context: .
+      args: { MODULE: media-news }
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/news?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  media-weibo:
+    build:
+      context: .
+      args: { MODULE: media-weibo }
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/weibo?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  media-douyin:
+    build:
+      context: .
+      args: { MODULE: media-douyin }
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/douyin?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"https://sso.adtargetpro.site"},"ad-platform":{"internal-url":"http://adplatform:8082"},"uid2-operator":{"base-url":"http://sso:8080"},"ecommerce":{"base-url":"https://shop.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - sso
+      - ecommerce
+      - adplatform
+      - media-news
+      - media-weibo
+      - media-douyin
+
+volumes:
+  mysql-data:
+  caddy-data:
+  caddy-config:

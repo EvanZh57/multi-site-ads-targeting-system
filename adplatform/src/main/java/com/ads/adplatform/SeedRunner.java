@@ -9,6 +9,7 @@ import com.ads.adplatform.repos.MemberRepo;
 import com.ads.adplatform.repos.OperatorRepo;
 import com.ads.adplatform.repos.SlotRepo;
 import com.ads.common.Contracts;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -20,6 +21,15 @@ public class SeedRunner implements CommandLineRunner {
     private final SlotRepo slotRepo;
     private final AdRepo adRepo;
 
+    @Value("${app.ecommerce.base-url:http://localhost:8081}")
+    private String ecomUrl;
+    @Value("${app.news.base-url:http://localhost:8083}")
+    private String newsUrl;
+    @Value("${app.weibo.base-url:http://localhost:8084}")
+    private String weiboUrl;
+    @Value("${app.douyin.base-url:http://localhost:8085}")
+    private String douyinUrl;
+
     public SeedRunner(MemberRepo memberRepo, OperatorRepo operatorRepo, SlotRepo slotRepo, AdRepo adRepo) {
         this.memberRepo = memberRepo;
         this.operatorRepo = operatorRepo;
@@ -30,10 +40,10 @@ public class SeedRunner implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (memberRepo.count() == 0) {
-            memberRepo.save(new Member("电商商城", Contracts.MEMBER_ECOMMERCE, "http://localhost:8081", "ecom-api-key-2026", true));
-            memberRepo.save(new Member("新闻网站", Contracts.MEMBER_MEDIA, "http://localhost:8083", "media-news-key-2026", true));
-            memberRepo.save(new Member("微博图文", Contracts.MEMBER_MEDIA, "http://localhost:8084", "media-weibo-key-2026", true));
-            memberRepo.save(new Member("抖音视频", Contracts.MEMBER_MEDIA, "http://localhost:8085", "media-douyin-key-2026", true));
+            memberRepo.save(new Member("电商商城", Contracts.MEMBER_ECOMMERCE, ecomUrl, "ecom-api-key-2026", true));
+            memberRepo.save(new Member("新闻网站", Contracts.MEMBER_MEDIA, newsUrl, "media-news-key-2026", true));
+            memberRepo.save(new Member("微博图文", Contracts.MEMBER_MEDIA, weiboUrl, "media-weibo-key-2026", true));
+            memberRepo.save(new Member("抖音视频", Contracts.MEMBER_MEDIA, douyinUrl, "media-douyin-key-2026", true));
         }
         if (operatorRepo.count() == 0) {
             Member ecom = memberRepo.findByApiKey("ecom-api-key-2026");

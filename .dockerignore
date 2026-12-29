@@ -1,0 +1,8 @@
+target/
+data/
+logs/
+.git/
+.idea/
+*.iml
+tmp_c2.jar
+Dockerfile

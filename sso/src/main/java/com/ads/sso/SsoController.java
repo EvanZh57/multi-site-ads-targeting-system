@@ -37,6 +37,23 @@ public class SsoController {
     @Value("${spring.application.name}")
     private String siteId;
 
+    @Value("${app.ecommerce.base-url:http://localhost:8081}")
+    private String ecomUrl;
+    @Value("${app.ad-platform.base-url:http://localhost:8082}")
+    private String adUrl;
+    @Value("${app.news.base-url:http://localhost:8083}")
+    private String newsUrl;
+    @Value("${app.weibo.base-url:http://localhost:8084}")
+    private String weiboUrl;
+    @Value("${app.douyin.base-url:http://localhost:8085}")
+    private String douyinUrl;
+    /** 允许作为登录后跳转目标的公共域名（含子域）；本地开发为 localhost。 */
+    @Value("${app.public-domain:localhost}")
+    private String publicDomain;
+    /** 跨站共享登录态的 Cookie 域名；留空则按 host-only（本地开发）。生产如 .adtargetpro.site */
+    @Value("${app.cookie-domain:}")
+    private String cookieDomain;
+
     public SsoController(UserRepo repo) {
         this.repo = repo;
     }
@@ -45,11 +62,11 @@ public class SsoController {
     public String home(HttpServletRequest req, Model m) {
         m.addAttribute("currentUser", SsoInterceptor.resolve(req));
         m.addAttribute("sites", List.of(
-                Map.of("name", "优选商城", "url", "http://localhost:8081", "desc", "正品好物，天天低价", "color", "#ea580c", "icon", "🛒"),
-                Map.of("name", "广告平台", "url", "http://localhost:8082", "desc", "一站式广告投放与数据管理", "color", "#7c3aed", "icon", "📊"),
-                Map.of("name", "每日新闻", "url", "http://localhost:8083", "desc", "看天下，知热点", "color", "#2563eb", "icon", "📰"),
-                Map.of("name", "微视界", "url", "http://localhost:8084", "desc", "分享新鲜事", "color", "#e11d48", "icon", "💬"),
-                Map.of("name", "抖不停", "url", "http://localhost:8085", "desc", "记录美好生活", "color", "#fe2c55", "icon", "🎵")
+                Map.of("name", "优选商城", "url", ecomUrl, "desc", "正品好物，天天低价", "color", "#ea580c", "icon", "🛒"),
+                Map.of("name", "广告平台", "url", adUrl, "desc", "一站式广告投放与数据管理", "color", "#7c3aed", "icon", "📊"),
+                Map.of("name", "每日新闻", "url", newsUrl, "desc", "看天下，知热点", "color", "#2563eb", "icon", "📰"),
+                Map.of("name", "微视界", "url", weiboUrl, "desc", "分享新鲜事", "color", "#e11d48", "icon", "💬"),
+                Map.of("name", "抖不停", "url", douyinUrl, "desc", "记录美好生活", "color", "#fe2c55", "icon", "🎵")
         ));
         return "home";
     }
@@ -120,6 +137,7 @@ public class SsoController {
         String token = Jwt.sign(cu.toClaims(), Contracts.SSO_SECRET, TTL_SECONDS);
         Cookie c = new Cookie(Contracts.TOKEN_COOKIE, token);
         c.setPath("/");
+        if (cookieDomain != null && !cookieDomain.isBlank()) c.setDomain(cookieDomain);
         // 会话 Cookie：关闭浏览器即失效
         c.setMaxAge(-1);
         c.setHttpOnly(true);
@@ -166,8 +184,13 @@ public class SsoController {
     }
 
     private String safeRedirect(String redirect) {
-        if (redirect != null && redirect.startsWith("http://localhost")) return redirect;
+        if (redirect != null && isAllowed(redirect)) return redirect;
         // 运营账号登录后直接进入广告平台，由平台按角色跳转到对应工作台
-        return "http://localhost:8082/";
+        return adUrl + "/";
+    }
+
+    private boolean isAllowed(String url) {
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return false;
+        return url.contains("localhost") || url.contains(publicDomain);
     }
 }

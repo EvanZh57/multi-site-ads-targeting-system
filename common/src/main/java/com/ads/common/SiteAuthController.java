@@ -33,6 +33,13 @@ public class SiteAuthController {
     @Value("${spring.application.name}")
     private String siteId;
 
+    /** 允许作为登录后跳转目标的公共域名（含子域）；本地开发为 localhost。 */
+    @Value("${app.public-domain:localhost}")
+    private String publicDomain;
+    /** 跨站共享登录态的 Cookie 域名；留空则按 host-only（本地开发）。生产如 .adtargetpro.site */
+    @Value("${app.cookie-domain:}")
+    private String cookieDomain;
+
     public SiteAuthController(SiteUserRepo repo, Uid2OperatorClient uid2Client) {
         this.repo = repo;
         this.uid2Client = uid2Client;
@@ -120,6 +127,7 @@ public class SiteAuthController {
         if (token == null) return;
         Cookie c = new Cookie(Contracts.UID2_COOKIE, token);
         c.setPath("/");
+        if (cookieDomain != null && !cookieDomain.isBlank()) c.setDomain(cookieDomain);
         // 会话 Cookie：关闭浏览器即失效
         c.setMaxAge(-1);
         c.setHttpOnly(true);
@@ -166,7 +174,12 @@ public class SiteAuthController {
     }
 
     private String safe(String redirect) {
-        if (redirect != null && redirect.startsWith("http://localhost")) return redirect;
+        if (redirect != null && isAllowed(redirect)) return redirect;
         return "/";
+    }
+
+    private boolean isAllowed(String url) {
+        if (!url.startsWith("http://") && !url.startsWith("https://")) return false;
+        return url.contains("localhost") || url.contains(publicDomain);
     }
 }

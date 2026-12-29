@@ -22,7 +22,7 @@ public class PlatformClient {
     private final String apiKey;
 
     public PlatformClient(RestTemplate rest,
-                          @Value("${app.ad-platform.base-url}") String baseUrl,
+                          @Value("${app.ad-platform.internal-url:http://localhost:8082}") String baseUrl,
                           @Value("${app.ad-platform.api-key}") String apiKey) {
         this.rest = rest;
         this.baseUrl = baseUrl;

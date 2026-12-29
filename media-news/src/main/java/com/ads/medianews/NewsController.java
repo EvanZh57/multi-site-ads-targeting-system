@@ -8,6 +8,7 @@ import com.ads.common.Uid2Identity;
 import com.ads.medianews.entities.Article;
 import com.ads.medianews.repos.ArticleRepo;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,9 @@ public class NewsController {
 
     private final ArticleRepo repo;
     private final MediaAdClient adClient;
+
+    @Value("${app.ecommerce.base-url:http://localhost:8081}")
+    private String ecomBaseUrl;
 
     public NewsController(ArticleRepo repo, MediaAdClient adClient) {
         this.repo = repo;
@@ -77,7 +81,7 @@ public class NewsController {
     public String adClick(@RequestParam Long adId, @RequestParam Long slotId, HttpServletRequest req) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
         if (c != null) adClient.track("click", adId, slotId, c.uid2());
-        return "redirect:http://localhost:8081/";
+        return "redirect:" + ecomBaseUrl + "/";
     }
 
     /** 点赞/取消点赞（表单提交后回到首页，页面刷新即可看到新数量与「已赞」状态）。 */

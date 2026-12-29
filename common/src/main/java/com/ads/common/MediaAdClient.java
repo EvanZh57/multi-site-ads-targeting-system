@@ -29,7 +29,7 @@ public class MediaAdClient {
     private final List<Long> slotIds;
 
     public MediaAdClient(RestTemplate rest,
-                         @Value("${app.ad-platform.base-url}") String baseUrl,
+                         @Value("${app.ad-platform.internal-url:http://localhost:8082}") String baseUrl,
                          @Value("${app.ad-platform.api-key}") String apiKey,
                          @Value("${app.slot.ids}") String slotIdsCsv) {
         this.rest = rest;

@@ -8,6 +8,7 @@ import com.ads.common.Uid2Identity;
 import com.ads.mediaweibo.entities.Post;
 import com.ads.mediaweibo.repos.PostRepo;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,6 +29,9 @@ public class WeiboController {
 
     private final PostRepo repo;
     private final MediaAdClient adClient;
+
+    @Value("${app.ecommerce.base-url:http://localhost:8081}")
+    private String ecomBaseUrl;
 
     public WeiboController(PostRepo repo, MediaAdClient adClient) {
         this.repo = repo;
@@ -75,7 +79,7 @@ public class WeiboController {
     public String adClick(@RequestParam Long adId, @RequestParam Long slotId, HttpServletRequest req) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
         if (c != null) adClient.track("click", adId, slotId, c.uid2());
-        return "redirect:http://localhost:8081/";
+        return "redirect:" + ecomBaseUrl + "/";
     }
 
     @PostMapping("/items/{id}/like")
