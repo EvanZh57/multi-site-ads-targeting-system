@@ -44,6 +44,7 @@
   .cover{font-size:150px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5));display:inline-block}
   .playbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:all .2s;z-index:5}
   .playbtn:hover{background:rgba(245,158,11,.75);transform:translate(-50%,-50%) scale(1.1)}
+  .video.playing .playbtn{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.8)}
   .video.playing .cover{animation:playbounce 1.2s ease-in-out infinite}
   @keyframes playbounce{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
   .progress{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.18);overflow:hidden;opacity:0;z-index:6}
@@ -233,10 +234,15 @@
     sb.querySelector('.toggle-btn').textContent = collapsed ? '»' : '«';
   }
   function togglePlay(btn){
-    const v = btn.closest('.video');
-    const playing = v.classList.toggle('playing');
-    btn.textContent = playing ? '⏸' : '▶';
+    btn.closest('.video').classList.add('playing');
   }
+  // 播放后点击视频画面可暂停，播放键重新浮现
+  document.querySelectorAll('.video').forEach(function(v){
+    v.addEventListener('click', function(e){
+      if(e.target.closest('.playbtn') || e.target.closest('.vside') || e.target.closest('a') || e.target.closest('button')) return;
+      if(this.classList.contains('playing')) this.classList.remove('playing');
+    });
+  });
   async function toggleLike(btn){
     const d = await post('/api/items/' + btn.dataset.id + '/like');
     if(d.login){ showModal(); return; }
