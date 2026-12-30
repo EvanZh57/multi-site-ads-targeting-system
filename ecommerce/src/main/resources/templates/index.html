@@ -76,6 +76,21 @@
   .site-nav .ftitle{font-size:12px;color:#9ca3af}
   .site-nav a{font-size:13px;color:#374151;border:1px solid #e5e7eb;border-radius:999px;padding:6px 14px}
   .site-nav a:hover{border-color:#cbd5e1;background:#f9fafb}
+  .services{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .svc{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;text-align:center}
+  .svc .si{font-size:24px;display:block;margin-bottom:6px}
+  .svc b{font-size:13px;display:block;margin-bottom:2px}
+  .svc p{font-size:11px;color:#9ca3af}
+  @media (max-width:640px){
+    .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px}
+    .search{order:3;width:100%;max-width:none}
+    .wrap{padding:14px 12px}
+    .banner{padding:20px}
+    .banner h2{font-size:20px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .flash{grid-template-columns:repeat(2,1fr)}
+    .services{grid-template-columns:repeat(2,1fr)}
+  }
 </style>
 </head>
 <body>
@@ -105,7 +120,14 @@
 <div class="wrap">
   <div class="banner">
     <div><h2>年末大促 · 全场低至 6 折</h2><p>每日 10 点 / 20 点准时开抢，手慢无。</p></div>
-    <div class="countdown">距结束<small id="cd">02:34:56</small></div>
+    <div class="countdown">距结束<small id="cd">--:--:--</small></div>
+  </div>
+
+  <div class="services">
+    <div class="svc"><span class="si">🛡️</span><b>正品保障</b><p>假一赔十</p></div>
+    <div class="svc"><span class="si">🚚</span><b>极速发货</b><p>24 小时内发出</p></div>
+    <div class="svc"><span class="si">↩️</span><b>7 天退换</b><p>无忧售后</p></div>
+    <div class="svc"><span class="si">🎁</span><b>会员专享</b><p>下单享折扣</p></div>
   </div>
 
   <div class="cats">
@@ -179,6 +201,19 @@
   q.addEventListener('input',e=>render(e.target.value));
   q.addEventListener('focus',()=>{ if(q.value.trim()) render(q.value); });
   document.addEventListener('click',e=>{ if(!e.target.closest('.search')) sg.style.display='none'; });
+
+  // 促销倒计时：每天 24:00 结束，到点自动循环到下一天
+  function tick(){
+    const now = new Date();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    let diff = Math.max(0, end - now);
+    const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+    const m = String(Math.floor(diff % 3600000 / 60000)).padStart(2, '0');
+    const s = String(Math.floor(diff % 60000 / 1000)).padStart(2, '0');
+    document.getElementById('cd').textContent = h + ':' + m + ':' + s;
+  }
+  tick();
+  setInterval(tick, 1000);
 </script>
 </body>
 </html>
