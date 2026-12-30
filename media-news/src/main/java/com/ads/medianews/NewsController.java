@@ -169,14 +169,14 @@ public class NewsController {
     /** 订阅 / 取消订阅每日早报（AJAX）。未登录返回 login=true。 */
     @PostMapping("/api/subscribe")
     @ResponseBody
-    public Map<String, Object> subscribe(HttpServletRequest req) {
+    public Map<String, Object> subscribe(@RequestParam(required = false) String email, HttpServletRequest req) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
         if (c == null) return Map.of("ok", false, "login", true);
         if (subscriptionRepo.existsByUid2(c.uid2())) {
             subscriptionRepo.deleteByUid2(c.uid2());
             return Map.of("ok", true, "subscribed", false, "count", subscriptionRepo.count());
         }
-        subscriptionRepo.save(new Subscription(c.uid2()));
+        subscriptionRepo.save(new Subscription(c.uid2(), norm(email)));
         return Map.of("ok", true, "subscribed", true, "count", subscriptionRepo.count());
     }
 

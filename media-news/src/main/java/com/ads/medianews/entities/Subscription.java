@@ -20,12 +20,16 @@ public class Subscription {
     @Column(unique = true)
     public String uid2;
 
+    /** 订阅邮箱（每日早报投递地址）。 */
+    public String email;
+
     public String time;
 
     public Subscription() {}
 
-    public Subscription(String uid2) {
+    public Subscription(String uid2, String email) {
         this.uid2 = uid2;
+        this.email = email;
         this.time = Time.now();
     }
 }

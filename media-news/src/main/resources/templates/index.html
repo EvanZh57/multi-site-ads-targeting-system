@@ -58,10 +58,14 @@
   .comment-form input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;background:#fff;outline:none}
   .comment-form input:focus{border-color:var(--accent)}
   .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:18px;padding:8px 16px;font-size:13px;cursor:pointer}
-  .newsletter{margin-top:26px;background:var(--ink);color:#fff;border-radius:10px;padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .newsletter strong{font-family:Georgia,"Songti SC",serif;font-size:18px;display:block;margin-bottom:5px}
-  .newsletter p{font-size:13px;color:#b8b2a8}
-  .newsletter .sub{background:var(--accent);color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .15s}
+  .newsletter{border-bottom:1px solid var(--line);padding:26px 20px}
+  .newsletter .nwrap{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .newsletter strong{font-family:Georgia,"Songti SC",serif;font-size:18px;display:block;margin-bottom:5px;color:var(--ink)}
+  .newsletter p{font-size:13px;color:var(--muted)}
+  .subform{display:flex;gap:8px;align-items:center;flex:1;max-width:360px;min-width:240px}
+  .subform input{flex:1;padding:9px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px;background:#fff;outline:none;color:var(--ink)}
+  .subform input:focus{border-color:var(--accent)}
+  .newsletter .sub{background:var(--accent);color:#fff;padding:9px 22px;border-radius:20px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
   .newsletter .sub.on{background:#fff;color:var(--accent);border:1px solid var(--accent)}
   .site-nav{border-top:1px solid var(--line);background:var(--card);margin-top:36px;padding:22px 20px}
   .site-nav .fwrap{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -163,16 +167,23 @@
       </a>
     </div>
   </th:block>
-
-  <div class="newsletter">
-    <div><strong>每日早报，送到你的收件箱</strong><p th:text="'每天 7 点，一份精选新闻摘要 · 已有 ' + ${subscriberCount} + ' 位订阅者'"></p></div>
-    <button class="sub" id="subscribeBtn" type="button" th:classappend="${subscribed} ? 'on'" onclick="toggleSubscribe(this)">
-      <span th:text="${subscribed} ? '已订阅 ✓' : '订阅'"></span>
-    </button>
-  </div>
 </div>
 
 <footer class="site-nav">
+  <div class="newsletter">
+    <div class="nwrap">
+      <div>
+        <strong>订阅每日早报</strong>
+        <p th:text="'每天 7 点，精选新闻摘要送到你的邮箱 · 已有 ' + ${subscriberCount} + ' 位订阅者'"></p>
+      </div>
+      <form class="subform" onsubmit="return submitSubscribe(event)">
+        <input type="email" id="subEmail" placeholder="输入你的邮箱" th:disabled="${subscribed}" th:value="${subscribed} ? '已订阅' : ''">
+        <button class="sub" id="subscribeBtn" type="submit" th:classappend="${subscribed} ? 'on'">
+          <span th:text="${subscribed} ? '已订阅 ✓' : '订阅'"></span>
+        </button>
+      </form>
+    </div>
+  </div>
   <div class="fwrap">
     <span class="ftitle">生态站点</span>
     <a th:href="|${ssoUrl}/|" target="sso">导航中心</a>
@@ -257,14 +268,19 @@
     await loadComments(id);
   }
 
-  async function toggleSubscribe(btn){
-    const d = await post('/api/subscribe');
+  async function submitSubscribe(e){
+    e.preventDefault();
+    const input = document.getElementById('subEmail');
+    const email = input.value.trim();
+    const d = await post('/api/subscribe' + (email ? '?email=' + encodeURIComponent(email) : ''));
     if(d.login){ showModal(); return; }
+    const btn = document.getElementById('subscribeBtn');
     btn.classList.toggle('on', d.subscribed);
     btn.querySelector('span').textContent = d.subscribed ? '已订阅 ✓' : '订阅';
-    // 更新订阅数
+    input.disabled = d.subscribed;
+    if(d.subscribed) input.value = '已订阅';
     const p = document.querySelector('.newsletter p');
-    if(p) p.textContent = '每天 7 点，一份精选新闻摘要 · 已有 ' + d.count + ' 位订阅者';
+    if(p) p.textContent = '每天 7 点，精选新闻摘要送到你的邮箱 · 已有 ' + d.count + ' 位订阅者';
   }
 </script>
 </body>
