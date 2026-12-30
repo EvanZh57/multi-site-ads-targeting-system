@@ -34,7 +34,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://sso.adtargetpro.site"},"ecommerce":{"base-url":"http://shop.adtargetpro.site"},"ad-platform":{"base-url":"http://ad.adtargetpro.site"},"news":{"base-url":"http://news.adtargetpro.site"},"weibo":{"base-url":"http://weibo.adtargetpro.site"},"douyin":{"base-url":"http://douyin.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -51,7 +51,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://sso.adtargetpro.site","internal-url":"http://sso:8080"},"ecommerce":{"base-url":"http://shop.adtargetpro.site"},"ad-platform":{"base-url":"http://ad.adtargetpro.site","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://news.adtargetpro.site"},"weibo":{"base-url":"http://weibo.adtargetpro.site"},"douyin":{"base-url":"http://douyin.adtargetpro.site"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080","internal-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -68,7 +68,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://sso.adtargetpro.site","internal-url":"http://sso:8080"},"ecommerce":{"base-url":"http://shop.adtargetpro.site"},"ad-platform":{"base-url":"http://ad.adtargetpro.site"},"news":{"base-url":"http://news.adtargetpro.site"},"weibo":{"base-url":"http://weibo.adtargetpro.site"},"douyin":{"base-url":"http://douyin.adtargetpro.site"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080","internal-url":"http://sso:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -85,7 +85,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://sso.adtargetpro.site"},"ecommerce":{"base-url":"http://shop.adtargetpro.site"},"ad-platform":{"base-url":"http://ad.adtargetpro.site","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://news.adtargetpro.site"},"weibo":{"base-url":"http://weibo.adtargetpro.site"},"douyin":{"base-url":"http://douyin.adtargetpro.site"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -102,7 +102,7 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://sso.adtargetpro.site"},"ecommerce":{"base-url":"http://shop.adtargetpro.site"},"ad-platform":{"base-url":"http://ad.adtargetpro.site","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://news.adtargetpro.site"},"weibo":{"base-url":"http://weibo.adtargetpro.site"},"douyin":{"base-url":"http://douyin.adtargetpro.site"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
@@ -119,29 +119,9 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://sso.adtargetpro.site"},"ecommerce":{"base-url":"http://shop.adtargetpro.site"},"ad-platform":{"base-url":"http://ad.adtargetpro.site","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://news.adtargetpro.site"},"weibo":{"base-url":"http://weibo.adtargetpro.site"},"douyin":{"base-url":"http://douyin.adtargetpro.site"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"adtargetpro.site","cookie-domain":".adtargetpro.site"}}'
+      SPRING_APPLICATION_JSON: '{"app":{"sso":{"base-url":"http://110.42.254.170:8080"},"ecommerce":{"base-url":"http://110.42.254.170:8081"},"ad-platform":{"base-url":"http://110.42.254.170:8082","internal-url":"http://adplatform:8082"},"news":{"base-url":"http://110.42.254.170:8083"},"weibo":{"base-url":"http://110.42.254.170:8084"},"douyin":{"base-url":"http://110.42.254.170:8085"},"uid2-operator":{"base-url":"http://sso:8080"},"public-domain":"110.42.254.170"}}'
     depends_on:
       mysql: { condition: service_healthy }
 
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - sso
-      - ecommerce
-      - adplatform
-      - media-news
-      - media-weibo
-      - media-douyin
-
 volumes:
   mysql-data:
-  caddy-data:
-  caddy-config:
