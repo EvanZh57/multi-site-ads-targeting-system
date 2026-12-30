@@ -43,8 +43,21 @@ public class DouyinController {
         this.adClient = adClient;
     }
 
+    /** 视频分区列表（分区名到图标），供侧边栏展示。 */
+    private static final Map<String, String> CATEGORIES = new LinkedHashMap<>();
+    static {
+        CATEGORIES.put("美食", "🍜");
+        CATEGORIES.put("健身", "💪");
+        CATEGORIES.put("穿搭", "🧥");
+        CATEGORIES.put("美妆", "💄");
+        CATEGORIES.put("户外", "⛺");
+        CATEGORIES.put("数码", "📱");
+        CATEGORIES.put("影像", "🎬");
+    }
+
     @GetMapping("/")
     public String home(@RequestParam(required = false) String tab,
+                       @RequestParam(required = false) String cat,
                        @RequestParam(required = false) String q,
                        HttpServletRequest req, Model m) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
@@ -55,11 +68,16 @@ public class DouyinController {
                     .filter(v -> (v.title + " " + v.author).toLowerCase().contains(kw))
                     .toList();
         }
+        if (cat != null && !cat.isBlank()) {
+            items = items.stream().filter(v -> cat.equals(v.category)).toList();
+        }
         if ("hot".equals(tab)) {
             items = items.stream().sorted((a, b) -> Long.compare(b.likes, a.likes)).toList();
         }
         m.addAttribute("items", items);
         m.addAttribute("tab", tab);
+        m.addAttribute("cat", norm(cat));
+        m.addAttribute("categories", CATEGORIES);
         m.addAttribute("q", q);
 
         List<Contracts.AdServe> ads = List.of();
@@ -172,5 +190,10 @@ public class DouyinController {
             out.add(item);
         }
         return out;
+    }
+
+    /** 空白字符串归一化为 null，供模板判断「未选择」使用。 */
+    private static String norm(String s) {
+        return (s == null || s.isBlank()) ? null : s;
     }
 }

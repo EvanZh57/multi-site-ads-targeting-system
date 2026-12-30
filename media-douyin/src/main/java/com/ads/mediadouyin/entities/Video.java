@@ -21,6 +21,9 @@ public class Video {
 
     public String cover;
 
+    /** 视频分区，例如「美食」「健身」「数码」。 */
+    public String category;
+
     public long likes;
 
     /** 转发次数。 */
@@ -35,11 +38,12 @@ public class Video {
 
     public Video() {}
 
-    public Video(String title, String author, String cover, long likes, String time) {
+    public Video(String title, String author, String cover, long likes, String time, String category) {
         this.title = title;
         this.author = author;
         this.cover = cover;
         this.likes = likes;
+        this.category = category;
         this.likedUids = "";
         this.time = time;
     }

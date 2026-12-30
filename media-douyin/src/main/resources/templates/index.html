@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>抖不停</title>
+<title>沸点</title>
 <style>
   :root{--bg:#0e0e10;--card:#17171a;--card2:#1f1f24;--ink:#f4f4f5;--muted:#9d9da6;--line:#26262b;--accent:#fe2c55;--accent2:#25f4ee}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -22,9 +22,26 @@
   .search button{border:none;background:transparent;color:var(--muted);padding:0 13px;cursor:pointer;font-size:15px}
   .who{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
   .who a{color:var(--accent);margin-left:10px}
-  .feed{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+  .layout{display:flex;max-width:1080px;margin:0 auto;padding:24px 16px 40px;gap:28px;align-items:flex-start}
+  .sidebar{width:196px;flex-shrink:0;position:sticky;top:78px}
+  .sidebar .stitle{font-size:12px;color:var(--muted);padding:0 14px 10px;letter-spacing:1px}
+  .sidebar nav{display:flex;flex-direction:column;gap:4px}
+  .sidebar nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;font-size:14px;color:#d4d4d8;transition:background .15s}
+  .sidebar nav a:hover{background:var(--card2);color:#fff}
+  .sidebar nav a.active{background:linear-gradient(90deg,rgba(254,44,85,.16),rgba(37,244,238,.08));color:#fff;font-weight:700}
+  .sidebar .ic{font-size:18px;width:22px;text-align:center}
+  .feed{flex:1;max-width:520px;margin:0 auto;padding:0 0 40px}
   .video{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:18px;height:560px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .cover{font-size:150px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+  .cover{font-size:150px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5));display:inline-block}
+  .playbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:all .2s;z-index:5}
+  .playbtn:hover{background:rgba(254,44,85,.75);transform:translate(-50%,-50%) scale(1.1)}
+  .video.playing .cover{animation:playbounce 1.2s ease-in-out infinite}
+  @keyframes playbounce{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  .progress{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.18);overflow:hidden;opacity:0;z-index:6}
+  .video.playing .progress{opacity:1}
+  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,#fe2c55,#25f4ee)}
+  .video.playing .progress .bar{animation:prog 8s linear infinite}
+  @keyframes prog{from{width:0}to{width:100%}}
   .dur{position:absolute;top:16px;right:16px;background:rgba(0,0,0,.6);font-size:11px;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums}
   .live{position:absolute;top:16px;left:16px;background:linear-gradient(90deg,#fe2c55,#ff6b81);font-size:11px;padding:3px 9px;border-radius:6px;font-weight:700}
   .vinfo{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.92));padding:64px 18px 18px}
@@ -72,7 +89,7 @@
 </head>
 <body>
 <div class="topbar">
-  <div class="logo"><span class="m">抖</span><span class="name">抖不停</span></div>
+  <div class="logo"><span class="m">沸</span><span class="name">沸点</span></div>
   <div class="tabs">
     <a href="/" th:classappend="${tab == null} ? 'active'">推荐</a>
     <a th:href="@{/(tab='hot')}" th:classappend="${tab == 'hot'} ? 'active'">热门</a>
@@ -90,7 +107,17 @@
   </div>
 </div>
 
-<div class="feed">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="stitle">视频分区</div>
+    <nav>
+      <a href="/" th:classappend="${cat == null} ? 'active'"><span class="ic">🔥</span>推荐</a>
+      <a th:each="c : ${categories}" th:href="@{/(cat=${c.key})}" th:classappend="${cat == c.key} ? 'active'">
+        <span class="ic" th:text="${c.value}"></span><span th:text="${c.key}"></span>
+      </a>
+    </nav>
+  </aside>
+  <div class="feed">
   <div class="video adslot" th:if="${ad2 != null && ad2.adId() != null}">
     <div class="adcontent">
       <span class="adtag">广告 · 开屏</span>
@@ -102,9 +129,11 @@
 
   <th:block th:each="v, stat : ${items}">
     <div class="video" th:attr="data-id=${v.id}">
+      <div class="progress"><div class="bar"></div></div>
       <div class="live" th:if="${stat.index == 0}">● 直播中</div>
       <div class="dur" th:text="${15 + stat.index * 7} + ':2' + ${stat.index % 9}"></div>
       <div class="cover" th:text="${v.cover}"></div>
+      <button class="playbtn" type="button" onclick="togglePlay(this)">▶</button>
       <div class="vside">
         <button type="button" class="like-btn" th:classappend="${likedIds.contains(v.id)} ? 'liked'" th:attr="data-id=${v.id}" onclick="toggleLike(this)">
           <span class="h" th:text="${likedIds.contains(v.id)} ? '❤️' : '🤍'"></span>
@@ -152,6 +181,7 @@
     </div>
   </footer>
 </div>
+</div>
 
 <div class="modal-overlay" id="loginModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
@@ -171,6 +201,11 @@
   async function post(url){
     const r = await fetch(url, {method:'POST'});
     return await r.json();
+  }
+  function togglePlay(btn){
+    const v = btn.closest('.video');
+    const playing = v.classList.toggle('playing');
+    btn.textContent = playing ? '⏸' : '▶';
   }
   async function toggleLike(btn){
     const d = await post('/api/items/' + btn.dataset.id + '/like');
