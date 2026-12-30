@@ -104,6 +104,21 @@ public class DouyinController {
         m.addAttribute("hotVideos", repo.findAll().stream()
                 .sorted((a, b) -> Long.compare(b.likes, a.likes))
                 .limit(6).toList());
+
+        // 推荐创作者：按作者获赞总数排序前 5
+        Map<String, Long> authorLikes = new HashMap<>();
+        for (Video v : repo.findAll()) authorLikes.merge(v.author, v.likes, Long::sum);
+        List<Map<String, Object>> topAuthors = new ArrayList<>();
+        authorLikes.entrySet().stream()
+                .sorted((a, b) -> Long.compare(b.getValue(), a.getValue()))
+                .limit(5)
+                .forEach(e -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("author", e.getKey());
+                    row.put("likes", e.getValue());
+                    topAuthors.add(row);
+                });
+        m.addAttribute("topAuthors", topAuthors);
         return "index";
     }
 

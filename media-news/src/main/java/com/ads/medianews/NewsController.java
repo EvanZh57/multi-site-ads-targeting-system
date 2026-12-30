@@ -97,6 +97,11 @@ public class NewsController {
         m.addAttribute("hotArticles", repo.findAll().stream()
                 .sorted((a, b) -> Long.compare(b.likes, a.likes))
                 .limit(6).toList());
+
+        // 分类快览：各分类文章数（保持出现顺序）
+        Map<String, Long> categoryCounts = new LinkedHashMap<>();
+        for (Article a : repo.findAll()) categoryCounts.merge(a.category, 1L, Long::sum);
+        m.addAttribute("categoryCounts", categoryCounts);
         return "index";
     }
 

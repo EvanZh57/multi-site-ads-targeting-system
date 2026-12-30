@@ -73,6 +73,26 @@ public class WeiboController {
         // 动态热搜榜：按话题相关微博的总点赞数排序
         m.addAttribute("hotTopics", buildHotTopics(repo.findAll()));
 
+        // 推荐关注：按作者获赞总数排序前 5
+        Map<String, Long> authorLikes = new HashMap<>();
+        Map<String, String> authorAvatar = new HashMap<>();
+        for (Post p : repo.findAll()) {
+            authorLikes.merge(p.author, p.likes, Long::sum);
+            authorAvatar.putIfAbsent(p.author, p.avatar);
+        }
+        List<Map<String, Object>> topAuthors = new ArrayList<>();
+        authorLikes.entrySet().stream()
+                .sorted((a, b) -> Long.compare(b.getValue(), a.getValue()))
+                .limit(5)
+                .forEach(e -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("author", e.getKey());
+                    row.put("avatar", authorAvatar.get(e.getKey()));
+                    row.put("likes", e.getValue());
+                    topAuthors.add(row);
+                });
+        m.addAttribute("topAuthors", topAuthors);
+
         List<Contracts.AdServe> ads = List.of();
         if (c != null) {
             ads = adClient.requestAds(c.uid2());
