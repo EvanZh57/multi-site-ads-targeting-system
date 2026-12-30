@@ -5,7 +5,9 @@ import com.ads.common.Likes;
 import com.ads.common.MediaAdClient;
 import com.ads.common.SsoInterceptor;
 import com.ads.common.Uid2Identity;
+import com.ads.mediaweibo.entities.Comment;
 import com.ads.mediaweibo.entities.Post;
+import com.ads.mediaweibo.repos.CommentRepo;
 import com.ads.mediaweibo.repos.PostRepo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,13 +31,15 @@ import java.util.Set;
 public class WeiboController {
 
     private final PostRepo repo;
+    private final CommentRepo commentRepo;
     private final MediaAdClient adClient;
 
     @Value("${app.ecommerce.base-url:http://localhost:8081}")
     private String ecomBaseUrl;
 
-    public WeiboController(PostRepo repo, MediaAdClient adClient) {
+    public WeiboController(PostRepo repo, CommentRepo commentRepo, MediaAdClient adClient) {
         this.repo = repo;
+        this.commentRepo = commentRepo;
         this.adClient = adClient;
     }
 
@@ -72,6 +77,10 @@ public class WeiboController {
             for (Post p : items) if (Likes.contains(p.likedUids, c.uid2())) likedIds.add(p.id);
         }
         m.addAttribute("likedIds", likedIds);
+
+        Map<Long, Long> commentCounts = new HashMap<>();
+        for (Post p : items) commentCounts.put(p.id, commentRepo.countByItemId(p.id));
+        m.addAttribute("commentCounts", commentCounts);
         return "index";
     }
 
@@ -82,12 +91,68 @@ public class WeiboController {
         return "redirect:" + ecomBaseUrl + "/";
     }
 
-    @PostMapping("/items/{id}/like")
-    public String like(@PathVariable Long id, HttpServletRequest req) {
+    /** 点赞 / 取消点赞（AJAX）。 */
+    @PostMapping("/api/items/{id}/like")
+    @ResponseBody
+    public Map<String, Object> like(@PathVariable Long id, HttpServletRequest req) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
-        if (c == null) return "redirect:/login?redirect=/";
-        toggleLike(id, c.uid2());
-        return "redirect:/";
+        if (c == null) return Map.of("ok", false, "login", true);
+        Post p = repo.findById(id).orElse(null);
+        if (p == null) return Map.of("ok", false);
+        Set<String> liked = Likes.parse(p.likedUids);
+        boolean nowLiked;
+        if (liked.contains(c.uid2())) {
+            liked.remove(c.uid2());
+            p.likes = Math.max(0, p.likes - 1);
+            nowLiked = false;
+        } else {
+            liked.add(c.uid2());
+            p.likes++;
+            nowLiked = true;
+        }
+        p.likedUids = Likes.join(liked);
+        repo.save(p);
+        return Map.of("ok", true, "liked", nowLiked, "likes", p.likes);
+    }
+
+    /** 转发（AJAX）。 */
+    @PostMapping("/api/items/{id}/repost")
+    @ResponseBody
+    public Map<String, Object> repost(@PathVariable Long id, HttpServletRequest req) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c == null) return Map.of("ok", false, "login", true);
+        Post p = repo.findById(id).orElse(null);
+        if (p == null) return Map.of("ok", false);
+        p.reposts++;
+        repo.save(p);
+        return Map.of("ok", true, "reposts", p.reposts);
+    }
+
+    /** 发布评论（AJAX）。 */
+    @PostMapping("/api/items/{id}/comment")
+    @ResponseBody
+    public Map<String, Object> comment(@PathVariable Long id, @RequestParam String content, HttpServletRequest req) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c == null) return Map.of("ok", false, "login", true);
+        if (content == null || content.isBlank()) return Map.of("ok", false, "error", "评论内容不能为空");
+        String author = (c.label() == null || c.label().isBlank()) ? "匿名用户" : c.label();
+        commentRepo.save(new Comment(id, author, content.trim()));
+        return Map.of("ok", true, "count", commentRepo.countByItemId(id));
+    }
+
+    /** 评论列表（AJAX）。 */
+    @GetMapping("/api/items/{id}/comments")
+    @ResponseBody
+    public List<Map<String, Object>> comments(@PathVariable Long id) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Comment cm : commentRepo.findByItemIdOrderByIdDesc(id)) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("author", cm.author);
+            row.put("content", cm.content);
+            row.put("time", cm.time);
+            out.add(row);
+        }
+        return out;
     }
 
     /** 媒体站内容接口：返回微博列表的 JSON。 */
@@ -103,24 +168,10 @@ public class WeiboController {
             item.put("text", p.text);
             item.put("image", p.image);
             item.put("likes", p.likes);
+            item.put("reposts", p.reposts);
             item.put("time", p.time);
             out.add(item);
         }
         return out;
-    }
-
-    private void toggleLike(Long id, String uid2) {
-        Post p = repo.findById(id).orElse(null);
-        if (p == null) return;
-        Set<String> liked = Likes.parse(p.likedUids);
-        if (liked.contains(uid2)) {
-            liked.remove(uid2);
-            p.likes = Math.max(0, p.likes - 1);
-        } else {
-            liked.add(uid2);
-            p.likes++;
-        }
-        p.likedUids = Likes.join(liked);
-        repo.save(p);
     }
 }

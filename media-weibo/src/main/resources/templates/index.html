@@ -5,57 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>微视界</title>
 <style>
+  :root{--bg:#f7f4f1;--card:#fff;--ink:#231f1e;--muted:#9c8f87;--line:#ece5df;--accent:#e11d48;--accent-soft:#ffe4ec}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2937;-webkit-font-smoothing:antialiased}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
   a{color:inherit;text-decoration:none}
-  .topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:13px 28px;display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:20}
-  .logo{font-weight:800;font-size:19px;color:#e11d48;display:flex;align-items:center;gap:8px}
-  .logo .m{width:30px;height:30px;border-radius:50%;background:#e11d48;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
-  .topbar nav{display:flex;gap:18px}
-  .topbar nav a{font-size:14px;color:#4b5563}
-  .topbar nav a.active{color:#e11d48;font-weight:700}
-  .who{margin-left:auto;font-size:13px;color:#6b7280;white-space:nowrap}
-  .who a{color:#e11d48;margin-left:10px}
-  .post-btn{background:#e11d48;color:#fff;font-size:13px;padding:8px 18px;border-radius:999px;font-weight:600}
-  .search{display:flex;gap:6px;align-items:center}
-  .search input{padding:7px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;width:160px}
-  .search button{border:1px solid #e5e7eb;background:#fff;border-radius:8px;padding:7px 12px;font-size:13px;color:#e11d48;cursor:pointer}
-  .toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-  .wrap{max-width:640px;margin:0 auto;padding:20px 16px}
-  .composer{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
-  .composer .ava{width:38px;height:38px;border-radius:50%;background:#fecdd3;color:#e11d48;display:flex;align-items:center;justify-content:center;font-weight:700}
-  .composer .hint{flex:1;font-size:13px;color:#9ca3af}
-  .composer a{color:#e11d48;font-size:13px;font-weight:600}
-  .hotboard{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:14px 18px;margin-bottom:16px}
-  .hotboard .t{font-size:13px;font-weight:700;margin-bottom:10px}
-  .hotboard .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f3f4f6}
+  .topbar{background:var(--card);border-bottom:1px solid var(--line);padding:13px 26px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:30}
+  .logo{font-weight:800;font-size:19px;color:var(--accent);display:flex;align-items:center;gap:9px}
+  .logo .m{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  .topbar nav{display:flex;gap:4px}
+  .topbar nav a{font-size:14px;color:var(--muted);padding:6px 13px;border-radius:999px}
+  .topbar nav a:hover{color:var(--ink);background:#f5efeb}
+  .topbar nav a.active{color:var(--accent);font-weight:700;background:var(--accent-soft)}
+  .search{display:flex;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
+  .search input{padding:7px 14px;border:none;font-size:13px;width:160px;background:transparent;outline:none}
+  .search button{border:none;background:transparent;padding:0 12px;color:var(--accent);font-size:14px;cursor:pointer}
+  .who{font-size:13px;color:var(--muted);white-space:nowrap}
+  .who a{color:var(--accent);margin-left:10px}
+  .wrap{max-width:600px;margin:0 auto;padding:24px 16px 40px}
+  .composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .composer .ava{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+  .composer .hint{flex:1;font-size:13px;color:var(--muted)}
+  .composer a{color:var(--accent);font-size:13px;font-weight:600}
+  .hotboard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+  .hotboard .t{font-size:13px;font-weight:700;margin-bottom:8px}
+  .hotboard .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f5efeb}
   .hotboard .row:last-child{border-bottom:none}
-  .hotboard .rank{width:20px;height:20px;border-radius:6px;background:#f3f4f6;color:#6b7280;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
-  .hotboard .rank.top{background:#e11d48;color:#fff}
-  .hotboard .tag{font-size:11px;border-radius:4px;padding:1px 5px}
-  .hotboard .tag.热{background:#fee2e2;color:#e11d48}
+  .hotboard .rank{width:20px;height:20px;border-radius:6px;background:#f5efeb;color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-style:italic}
+  .hotboard .rank.top{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff}
+  .hotboard .tag{font-size:11px;border-radius:4px;padding:1px 6px}
+  .hotboard .tag.热{background:#ffe4e6;color:#e11d48}
   .hotboard .tag.沸{background:#ffedd5;color:#ea580c}
   .hotboard .tag.新{background:#dcfce7;color:#16a34a}
-  .hotboard .heat{margin-left:auto;font-size:11px;color:#9ca3af}
-  .post{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:12px}
+  .hotboard .heat{margin-left:auto;font-size:11px;color:var(--muted)}
+  .post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;transition:box-shadow .18s}
+  .post:hover{box-shadow:0 6px 18px rgba(35,31,30,.05)}
   .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .post-avatar{width:42px;height:42px;border-radius:50%;background:#ffe4e6;color:#e11d48;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .post-avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
   .post-head strong{font-size:14px;display:flex;align-items:center;gap:5px}
-  .vbadge{background:#e11d48;color:#fff;font-size:9px;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
-  .post-head span{font-size:12px;color:#9ca3af;display:block}
-  .text{font-size:14px;line-height:1.65;margin-bottom:10px}
-  .pimg{font-size:44px;background:#f9fafb;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px}
-  .post-stats{display:flex;gap:22px;font-size:13px;color:#6b7280;border-top:1px solid #f3f4f6;padding-top:10px}
-  .post-stats b{font-weight:600}
-  .like-btn{border:none;background:none;cursor:pointer;font-size:13px;color:#6b7280;display:inline-flex;align-items:center;gap:4px;padding:0;font-family:inherit}
-  .like-btn.liked{color:#e11d48}
-  .adpost{background:#fff5f7;border:1px solid #fecdd3}
-  .adbtn{display:inline-block;background:#e11d48;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;margin-top:4px}
-  .site-nav{border-top:1px solid #e5e7eb;background:#fff;margin-top:40px;padding:22px 20px}
-  .site-nav .fwrap{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .site-nav .ftitle{font-size:12px;color:#9ca3af}
-  .site-nav a{font-size:13px;color:#374151;border:1px solid #e5e7eb;border-radius:999px;padding:6px 14px}
-  .site-nav a:hover{border-color:#cbd5e1;background:#f9fafb}
+  .vbadge{background:var(--accent);color:#fff;font-size:9px;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+  .post-head span{font-size:12px;color:var(--muted);display:block}
+  .text{font-size:14.5px;line-height:1.7;margin-bottom:10px}
+  .pimg{font-size:44px;background:#faf6f3;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px}
+  .post-stats{display:flex;gap:20px;font-size:13px;color:var(--muted);border-top:1px solid #f5efeb;padding-top:10px}
+  .post-stats button{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;padding:0;font-family:inherit;transition:color .15s}
+  .post-stats button:hover{color:var(--ink)}
+  .post-stats .like-btn.liked{color:var(--accent)}
+  .adpost{background:#fff5f8;border:1px solid #ffd7e2}
+  .adbtn{display:inline-block;background:var(--accent);color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;margin-top:4px}
+  .comments{background:#faf6f3;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:12px;display:none}
+  .comments .citem{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f0e8e2}
+  .comments .citem:last-child{border-bottom:none}
+  .comments .cava{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .comments .cbody{flex:1;font-size:13.5px}
+  .comments .cauthor{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .comments .ctext{color:#443f38}
+  .comment-form{display:flex;gap:8px;margin-top:12px}
+  .comment-form input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;background:#fff;outline:none}
+  .comment-form input:focus{border-color:var(--accent)}
+  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:18px;padding:8px 16px;font-size:13px;cursor:pointer}
+  .site-nav{border-top:1px solid var(--line);background:var(--card);margin-top:36px;padding:22px 20px}
+  .site-nav .fwrap{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .site-nav .ftitle{font-size:12px;color:var(--muted)}
+  .site-nav a{font-size:13px;color:#443f38;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+  .site-nav a:hover{border-color:#d9cec6;background:#faf6f3}
+  .modal-overlay{position:fixed;inset:0;background:rgba(35,31,30,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999}
+  .modal{background:var(--card);border-radius:14px;padding:30px 32px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .2s ease}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal .mi{font-size:40px;margin-bottom:10px}
+  .modal h3{font-size:20px;margin-bottom:8px}
+  .modal p{font-size:14px;color:var(--muted);margin-bottom:22px}
+  .modal .row{display:flex;gap:10px}
+  .modal .btn{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)}
+  .modal .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .modal .btn.ghost{background:#fff;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -67,7 +89,7 @@
   </nav>
   <form class="search" th:action="@{/}" method="get">
     <input type="text" name="q" placeholder="搜索微博" th:value="${q}">
-    <button type="submit">搜索</button>
+    <button type="submit">⌕</button>
   </form>
   <div class="who">
     <th:block th:if="${consumer != null}">
@@ -79,7 +101,6 @@
       <a th:href="@{/register}">注册</a>
     </th:block>
   </div>
-  <a class="post-btn" th:href="@{/login}">发布</a>
 </div>
 
 <div class="wrap">
@@ -99,7 +120,7 @@
   </div>
 
   <th:block th:each="p, stat : ${items}">
-    <article class="post">
+    <article class="post" th:attr="data-id=${p.id}">
       <div class="post-head">
         <div class="post-avatar" th:text="${#strings.substring(p.author,0,1)}">微</div>
         <div><strong th:text="${p.author}"><span class="vbadge" th:if="${stat.index % 4 == 0}">V</span></strong><span th:text="${p.time}"></span></div>
@@ -107,32 +128,38 @@
       <div class="text" th:text="${p.text}"></div>
       <div class="pimg" th:text="${p.image}"></div>
       <div class="post-stats">
-        <form th:action="@{/items/{id}/like(id=${p.id})}" method="post" style="display:inline" th:if="${consumer != null}">
-          <button type="submit" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" title="点赞">
-            <span th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><b th:text="${p.likes}"></b>
-          </button>
-        </form>
-        <button type="button" class="like-btn" onclick="likeTip()" th:if="${consumer == null}">
-          <span>♡</span><b th:text="${p.likes}"></b>
+        <button type="button" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" th:attr="data-id=${p.id}" onclick="toggleLike(this)">
+          <span class="ic" th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${p.likes}"></span>
         </button>
-        <span>◯ <b th:text="${stat.index * 9 + 4}"></b></span>
-        <span>↗ <b th:text="${stat.index * 3 + 2}"></b></span>
+        <button type="button" th:attr="data-id=${p.id}" onclick="toggleComments(this)">
+          <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(p.id)}"></span>
+        </button>
+        <button type="button" th:attr="data-id=${p.id}" onclick="repost(this)">
+          <span class="ic">↗</span><span class="cnt" th:text="${p.reposts}"></span>
+        </button>
+      </div>
+      <div class="comments" th:attr="data-cid=${p.id}">
+        <div class="clist"></div>
+        <div class="comment-form">
+          <input type="text" placeholder="写下你的评论…" th:attr="data-id=${p.id}">
+          <button type="button" onclick="submitComment(this)">发布</button>
+        </div>
       </div>
     </article>
     <article class="post adpost" th:if="${stat.index == 2 && ad1 != null && ad1.adId() != null}">
       <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第3位</strong></div></div>
       <div class="text" th:text="${ad1.title()}"></div>
-      <div class="text" style="color:#6b7280" th:text="${ad1.material()}"></div>
+      <div class="text" style="color:#9c8f87" th:text="${ad1.material()}"></div>
       <a class="adbtn" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">查看详情</a>
     </article>
     <article class="post adpost" th:if="${stat.index == 7 && ad2 != null && ad2.adId() != null}">
       <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第8位</strong></div></div>
       <div class="text" th:text="${ad2.title()}"></div>
-      <div class="text" style="color:#6b7280" th:text="${ad2.material()}"></div>
+      <div class="text" style="color:#9c8f87" th:text="${ad2.material()}"></div>
       <a class="adbtn" th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener">查看详情</a>
     </article>
   </th:block>
-  <div class="post" th:if="${ad1 == null || ad1.adId() == null}" style="color:#9ca3af;text-align:center">信息流广告位 · 暂无可投广告</div>
+  <div class="post" th:if="${ad1 == null || ad1.adId() == null}" style="color:#9c8f87;text-align:center">信息流广告位 · 暂无可投广告</div>
 </div>
 
 <footer class="site-nav">
@@ -146,12 +173,70 @@
   </div>
 </footer>
 
-<div id="likeTip" class="toast" style="display:none">请先登录后再点赞</div>
+<div class="modal-overlay" id="loginModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mi">🔐</div>
+    <h3>登录后才能继续</h3>
+    <p>登录后即可点赞、评论和转发</p>
+    <div class="row">
+      <a class="btn primary" th:href="@{/login}">去登录</a>
+      <button class="btn ghost" onclick="closeModal()">取消</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  function likeTip(){
-    var t = document.getElementById('likeTip');
-    t.style.display = 'block';
-    setTimeout(function(){ t.style.display = 'none'; }, 2200);
+  function showModal(){ document.getElementById('loginModal').style.display='flex'; }
+  function closeModal(){ document.getElementById('loginModal').style.display='none'; }
+  async function post(url){
+    const r = await fetch(url, {method:'POST'});
+    return await r.json();
+  }
+  async function toggleLike(btn){
+    const d = await post('/api/items/' + btn.dataset.id + '/like');
+    if(d.login){ showModal(); return; }
+    btn.classList.toggle('liked', d.liked);
+    btn.querySelector('.ic').textContent = d.liked ? '♥' : '♡';
+    btn.querySelector('.cnt').textContent = d.likes;
+  }
+  async function repost(btn){
+    const d = await post('/api/items/' + btn.dataset.id + '/repost');
+    if(d.login){ showModal(); return; }
+    btn.querySelector('.cnt').textContent = d.reposts;
+  }
+  async function toggleComments(btn){
+    const id = btn.dataset.id;
+    const box = document.querySelector('.comments[data-cid="' + id + '"]');
+    if(box.style.display === 'block'){ box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    await loadComments(id);
+  }
+  async function loadComments(id){
+    const box = document.querySelector('.comments[data-cid="' + id + '"]');
+    const list = box.querySelector('.clist');
+    const r = await fetch('/api/items/' + id + '/comments');
+    const data = await r.json();
+    list.innerHTML = data.length === 0 ? '<div style="color:#9c8f87;font-size:13px">还没有评论，来抢沙发</div>' : '';
+    data.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'citem';
+      div.innerHTML = '<div class="cava">' + (c.author || '匿').charAt(0) + '</div><div class="cbody"><div class="cauthor">' + c.author + ' · ' + c.time + '</div><div class="ctext"></div></div>';
+      div.querySelector('.ctext').textContent = c.content;
+      list.appendChild(div);
+    });
+  }
+  async function submitComment(btn){
+    const input = btn.parentElement.querySelector('input');
+    const id = input.dataset.id;
+    const content = input.value.trim();
+    if(!content){ input.focus(); return; }
+    const r = await fetch('/api/items/' + id + '/comment?content=' + encodeURIComponent(content), {method:'POST'});
+    const d = await r.json();
+    if(d.login){ showModal(); return; }
+    input.value = '';
+    const btn2 = document.querySelector('button[data-id="' + id + '"][onclick^="toggleComments"]');
+    if(btn2) btn2.querySelector('.cnt').textContent = d.count;
+    await loadComments(id);
   }
 </script>
 </body>

@@ -6,7 +6,9 @@ import com.ads.common.MediaAdClient;
 import com.ads.common.SsoInterceptor;
 import com.ads.common.Uid2Identity;
 import com.ads.medianews.entities.Article;
+import com.ads.medianews.entities.Comment;
 import com.ads.medianews.repos.ArticleRepo;
+import com.ads.medianews.repos.CommentRepo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,13 +31,15 @@ import java.util.Set;
 public class NewsController {
 
     private final ArticleRepo repo;
+    private final CommentRepo commentRepo;
     private final MediaAdClient adClient;
 
     @Value("${app.ecommerce.base-url:http://localhost:8081}")
     private String ecomBaseUrl;
 
-    public NewsController(ArticleRepo repo, MediaAdClient adClient) {
+    public NewsController(ArticleRepo repo, CommentRepo commentRepo, MediaAdClient adClient) {
         this.repo = repo;
+        this.commentRepo = commentRepo;
         this.adClient = adClient;
     }
 
@@ -74,6 +79,11 @@ public class NewsController {
             for (Article a : items) if (Likes.contains(a.likedUids, c.uid2())) likedIds.add(a.id);
         }
         m.addAttribute("likedIds", likedIds);
+
+        // 每个文章的评论数
+        Map<Long, Long> commentCounts = new HashMap<>();
+        for (Article a : items) commentCounts.put(a.id, commentRepo.countByItemId(a.id));
+        m.addAttribute("commentCounts", commentCounts);
         return "index";
     }
 
@@ -84,13 +94,68 @@ public class NewsController {
         return "redirect:" + ecomBaseUrl + "/";
     }
 
-    /** 点赞/取消点赞（表单提交后回到首页，页面刷新即可看到新数量与「已赞」状态）。 */
-    @PostMapping("/items/{id}/like")
-    public String like(@PathVariable Long id, HttpServletRequest req) {
+    /** 点赞 / 取消点赞（AJAX，不刷新页面）。未登录返回 login=true。 */
+    @PostMapping("/api/items/{id}/like")
+    @ResponseBody
+    public Map<String, Object> like(@PathVariable Long id, HttpServletRequest req) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
-        if (c == null) return "redirect:/login?redirect=/";
-        toggleLike(id, c.uid2());
-        return "redirect:/";
+        if (c == null) return Map.of("ok", false, "login", true);
+        Article a = repo.findById(id).orElse(null);
+        if (a == null) return Map.of("ok", false);
+        Set<String> liked = Likes.parse(a.likedUids);
+        boolean nowLiked;
+        if (liked.contains(c.uid2())) {
+            liked.remove(c.uid2());
+            a.likes = Math.max(0, a.likes - 1);
+            nowLiked = false;
+        } else {
+            liked.add(c.uid2());
+            a.likes++;
+            nowLiked = true;
+        }
+        a.likedUids = Likes.join(liked);
+        repo.save(a);
+        return Map.of("ok", true, "liked", nowLiked, "likes", a.likes);
+    }
+
+    /** 转发（AJAX，不刷新页面）。未登录返回 login=true。 */
+    @PostMapping("/api/items/{id}/repost")
+    @ResponseBody
+    public Map<String, Object> repost(@PathVariable Long id, HttpServletRequest req) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c == null) return Map.of("ok", false, "login", true);
+        Article a = repo.findById(id).orElse(null);
+        if (a == null) return Map.of("ok", false);
+        a.reposts++;
+        repo.save(a);
+        return Map.of("ok", true, "reposts", a.reposts);
+    }
+
+    /** 发布评论（AJAX）。未登录返回 login=true。 */
+    @PostMapping("/api/items/{id}/comment")
+    @ResponseBody
+    public Map<String, Object> comment(@PathVariable Long id, @RequestParam String content, HttpServletRequest req) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c == null) return Map.of("ok", false, "login", true);
+        if (content == null || content.isBlank()) return Map.of("ok", false, "error", "评论内容不能为空");
+        String author = (c.label() == null || c.label().isBlank()) ? "匿名用户" : c.label();
+        commentRepo.save(new Comment(id, author, content.trim()));
+        return Map.of("ok", true, "count", commentRepo.countByItemId(id));
+    }
+
+    /** 评论列表（AJAX）。 */
+    @GetMapping("/api/items/{id}/comments")
+    @ResponseBody
+    public List<Map<String, Object>> comments(@PathVariable Long id) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Comment cm : commentRepo.findByItemIdOrderByIdDesc(id)) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("author", cm.author);
+            row.put("content", cm.content);
+            row.put("time", cm.time);
+            out.add(row);
+        }
+        return out;
     }
 
     /** 媒体站内容接口：返回文章列表的 JSON。 */
@@ -107,6 +172,7 @@ public class NewsController {
             item.put("author", a.author);
             item.put("time", a.time);
             item.put("likes", a.likes);
+            item.put("reposts", a.reposts);
             out.add(item);
         }
         return out;
@@ -115,20 +181,5 @@ public class NewsController {
     /** 空白字符串归一化为 null，供模板判断「未选择」使用。 */
     private static String norm(String s) {
         return (s == null || s.isBlank()) ? null : s;
-    }
-
-    private void toggleLike(Long id, String uid2) {
-        Article a = repo.findById(id).orElse(null);
-        if (a == null) return;
-        Set<String> liked = Likes.parse(a.likedUids);
-        if (liked.contains(uid2)) {
-            liked.remove(uid2);
-            a.likes = Math.max(0, a.likes - 1);
-        } else {
-            liked.add(uid2);
-            a.likes++;
-        }
-        a.likedUids = Likes.join(liked);
-        repo.save(a);
     }
 }

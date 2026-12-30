@@ -26,6 +26,10 @@ public class Post {
 
     public long likes;
 
+    /** 转发次数。 */
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    public long reposts;
+
     /** 点过赞的用户 uid2，逗号分隔，用于去重与「已赞」状态。 */
     @Column(length = 4000)
     public String likedUids;
