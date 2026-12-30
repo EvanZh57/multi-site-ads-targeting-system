@@ -26,6 +26,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Controller
 public class WeiboController {
@@ -45,6 +47,7 @@ public class WeiboController {
 
     @GetMapping("/")
     public String home(@RequestParam(required = false) String tab,
+                       @RequestParam(required = false) String tag,
                        @RequestParam(required = false) String q,
                        HttpServletRequest req, Model m) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
@@ -55,12 +58,20 @@ public class WeiboController {
                     .filter(p -> (p.text + " " + p.author).toLowerCase().contains(kw))
                     .toList();
         }
+        if (tag != null && !tag.isBlank()) {
+            String t = tag.trim();
+            items = items.stream().filter(p -> p.text.contains("#" + t)).toList();
+        }
         if ("hot".equals(tab)) {
             items = items.stream().sorted((a, b) -> Long.compare(b.likes, a.likes)).toList();
         }
         m.addAttribute("items", items);
         m.addAttribute("tab", tab);
-        m.addAttribute("q", q);
+        m.addAttribute("tag", norm(tag));
+        m.addAttribute("q", norm(q));
+
+        // 动态热搜榜：按话题相关微博的总点赞数排序
+        m.addAttribute("hotTopics", buildHotTopics(repo.findAll()));
 
         List<Contracts.AdServe> ads = List.of();
         if (c != null) {
@@ -173,5 +184,51 @@ public class WeiboController {
             out.add(item);
         }
         return out;
+    }
+
+    /** 发布一条微博（分享时刻）。未登录返回 login=true。 */
+    @PostMapping("/api/post")
+    @ResponseBody
+    public Map<String, Object> publish(@RequestParam String text, HttpServletRequest req) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c == null) return Map.of("ok", false, "login", true);
+        if (text == null || text.isBlank()) return Map.of("ok", false, "error", "内容不能为空");
+        String author = (c.label() == null || c.label().isBlank()) ? "我" : c.label();
+        Post p = new Post(author, "😀", text.trim(), null, 0, "刚刚");
+        repo.save(p);
+        return Map.of("ok", true, "id", p.id);
+    }
+
+    /** 统计话题热度，生成热搜榜（按话题相关微博总点赞数降序）。 */
+    private List<Map<String, Object>> buildHotTopics(List<Post> all) {
+        Map<String, Long> heat = new HashMap<>();
+        Map<String, Integer> count = new HashMap<>();
+        Pattern pattern = Pattern.compile("#([\\p{L}\\p{N}_]+)");
+        for (Post p : all) {
+            Matcher mt = pattern.matcher(p.text == null ? "" : p.text);
+            while (mt.find()) {
+                String topic = mt.group(1);
+                heat.merge(topic, p.likes, Long::sum);
+                count.merge(topic, 1, Integer::sum);
+            }
+        }
+        List<Map<String, Object>> out = new ArrayList<>();
+        heat.entrySet().stream()
+                .sorted((a, b) -> Long.compare(b.getValue(), a.getValue()))
+                .forEach(e -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("topic", e.getKey());
+                    row.put("heat", e.getValue());
+                    row.put("heatText", e.getValue() >= 10000
+                            ? String.format("%.1f万", e.getValue() / 10000.0) : String.valueOf(e.getValue()));
+                    row.put("count", count.get(e.getKey()));
+                    out.add(row);
+                });
+        return out;
+    }
+
+    /** 空白字符串归一化为 null，供模板判断「未选择」使用。 */
+    private static String norm(String s) {
+        return (s == null || s.isBlank()) ? null : s;
     }
 }

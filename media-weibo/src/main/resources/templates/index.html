@@ -22,10 +22,19 @@
   .who{font-size:13px;color:var(--muted);white-space:nowrap}
   .who a{color:var(--accent);margin-left:10px}
   .wrap{max-width:600px;margin:0 auto;padding:24px 16px 40px}
-  .composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px}
+  .composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px;cursor:pointer}
   .composer .ava{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
-  .composer .hint{flex:1;font-size:13px;color:var(--muted)}
+  .composer .hint{font-size:13px;color:var(--muted)}
   .composer a{color:var(--accent);font-size:13px;font-weight:600}
+  .cedit{margin-top:2px}
+  .cedit textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;resize:vertical;min-height:76px;outline:none;font-family:inherit;color:var(--ink)}
+  .cedit textarea:focus{border-color:var(--accent)}
+  .cactions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .cactions button{border:none;border-radius:16px;padding:7px 16px;font-size:13px;cursor:pointer}
+  .cactions .cancel{background:#f5efeb;color:var(--muted)}
+  .cactions .publish{background:var(--accent);color:#fff;font-weight:600}
+  .topic{color:var(--accent);font-weight:600}
+  .topic:hover{text-decoration:underline}
   .hotboard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
   .hotboard .t{font-size:13px;font-weight:700;margin-bottom:8px}
   .hotboard .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f5efeb}
@@ -104,19 +113,31 @@
 </div>
 
 <div class="wrap">
-  <div class="composer">
+  <a class="composer" th:href="@{/login}" th:if="${consumer == null}">
     <div class="ava">微</div>
-    <span class="hint" th:if="${consumer == null}">登录后分享此刻…</span>
-    <span class="hint" th:if="${consumer != null}">分享此刻的想法…</span>
-    <a th:href="@{/login}" th:if="${consumer == null}">登录</a>
+    <span class="hint">登录后分享此刻…</span>
+  </a>
+  <div class="composer" th:if="${consumer != null}" onclick="openComposer(event)">
+    <div class="ava">微</div>
+    <div class="cbody">
+      <div class="hint" id="composerHint">分享此刻的想法…</div>
+      <div class="cedit" id="composerEdit" style="display:none">
+        <textarea id="postText" placeholder="此刻的想法…（可用 #话题 添加标签）" maxlength="500"></textarea>
+        <div class="cactions">
+          <button type="button" class="cancel" onclick="closeComposer(event)">取消</button>
+          <button type="button" class="publish" onclick="publishPost()">发布</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="hotboard">
+  <div class="hotboard" th:if="${tab == 'hot'}">
     <div class="t">🔥 热搜榜</div>
-    <div class="row"><span class="rank top">1</span><span># 周末去哪儿</span><span class="tag 热">热</span><span class="heat">280 万热度</span></div>
-    <div class="row"><span class="rank top">2</span><span># 我的城市角落</span><span class="tag 热">热</span><span class="heat">140 万热度</span></div>
-    <div class="row"><span class="rank top">3</span><span># 今天也要好好吃饭</span><span class="tag 沸">沸</span><span class="heat">98 万热度</span></div>
-    <div class="row"><span class="rank">4</span><span># 冬日第一场雪</span><span class="tag 新">新</span><span class="heat">62 万热度</span></div>
+    <div class="row" th:each="h, s : ${hotTopics}">
+      <span class="rank" th:classappend="${s.index < 3} ? 'top'" th:text="${s.index + 1}"></span>
+      <a class="topic" th:href="@{/(tag=${h.topic})}">#<span th:text="${h.topic}"></span></a>
+      <span class="heat" th:text="${h.heatText} + ' 热度'"></span>
+    </div>
   </div>
 
   <th:block th:each="p, stat : ${items}">
@@ -125,8 +146,8 @@
         <div class="post-avatar" th:text="${#strings.substring(p.author,0,1)}">微</div>
         <div><strong th:text="${p.author}"><span class="vbadge" th:if="${stat.index % 4 == 0}">V</span></strong><span th:text="${p.time}"></span></div>
       </div>
-      <div class="text" th:text="${p.text}"></div>
-      <div class="pimg" th:text="${p.image}"></div>
+      <div class="text" th:attr="data-text=${p.text}"></div>
+      <div class="pimg" th:if="${p.image != null}" th:text="${p.image}"></div>
       <div class="post-stats">
         <button type="button" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" th:attr="data-id=${p.id}" onclick="toggleLike(this)">
           <span class="ic" th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${p.likes}"></span>
@@ -192,6 +213,34 @@
     const r = await fetch(url, {method:'POST'});
     return await r.json();
   }
+  function renderTopic(text){
+    return text.replace(/#([\p{L}\p{N}_]+)/gu, function(m, t){
+      return '<a class="topic" href="/?tag=' + encodeURIComponent(t) + '">#' + t + '</a>';
+    });
+  }
+  function openComposer(e){
+    if(e && e.target.closest('button')) return;
+    document.getElementById('composerHint').style.display = 'none';
+    document.getElementById('composerEdit').style.display = 'block';
+    document.getElementById('postText').focus();
+  }
+  function closeComposer(e){
+    if(e) e.stopPropagation();
+    document.getElementById('composerHint').style.display = '';
+    document.getElementById('composerEdit').style.display = 'none';
+  }
+  async function publishPost(){
+    const ta = document.getElementById('postText');
+    const text = ta.value.trim();
+    if(!text){ ta.focus(); return; }
+    const d = await post('/api/post?text=' + encodeURIComponent(text));
+    if(d.login){ showModal(); return; }
+    if(d.error){ alert(d.error); return; }
+    location.reload();
+  }
+  document.querySelectorAll('.text[data-text]').forEach(function(el){
+    el.innerHTML = renderTopic(el.dataset.text);
+  });
   async function toggleLike(btn){
     const d = await post('/api/items/' + btn.dataset.id + '/like');
     if(d.login){ showModal(); return; }
