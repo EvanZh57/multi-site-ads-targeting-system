@@ -92,6 +92,11 @@ public class NewsController {
         // 订阅状态
         m.addAttribute("subscriberCount", subscriptionRepo.count());
         m.addAttribute("subscribed", c != null && subscriptionRepo.existsByUid2(c.uid2()));
+
+        // 右侧栏热门榜：按点赞数降序取前 6
+        m.addAttribute("hotArticles", repo.findAll().stream()
+                .sorted((a, b) -> Long.compare(b.likes, a.likes))
+                .limit(6).toList());
         return "index";
     }
 

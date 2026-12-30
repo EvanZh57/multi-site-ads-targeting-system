@@ -99,6 +99,11 @@ public class DouyinController {
         Map<Long, Long> commentCounts = new HashMap<>();
         for (Video v : items) commentCounts.put(v.id, commentRepo.countByItemId(v.id));
         m.addAttribute("commentCounts", commentCounts);
+
+        // 右侧栏热门视频榜：按点赞数降序取前 6
+        m.addAttribute("hotVideos", repo.findAll().stream()
+                .sorted((a, b) -> Long.compare(b.likes, a.likes))
+                .limit(6).toList());
         return "index";
     }
 

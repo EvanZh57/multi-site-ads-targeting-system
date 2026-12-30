@@ -21,7 +21,19 @@
   .search button{border:none;background:transparent;padding:0 12px;color:var(--accent);font-size:14px;cursor:pointer}
   .who{font-size:13px;color:var(--muted);white-space:nowrap}
   .who a{color:var(--accent);margin-left:10px}
-  .wrap{max-width:600px;margin:0 auto;padding:24px 16px 40px}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 16px 40px;display:flex;gap:24px;align-items:flex-start}
+  .main-col{flex:1;min-width:0;max-width:600px;margin:0 auto}
+  .side-col{width:300px;flex-shrink:0;position:sticky;top:76px;display:flex;flex-direction:column;gap:16px}
+  .side-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .side-box h4{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--ink)}
+  .hot-item{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f5efeb}
+  .hot-item:last-child{border-bottom:none}
+  .hot-rank{width:20px;height:20px;border-radius:6px;background:#f5efeb;color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-style:italic;flex-shrink:0}
+  .hot-rank.top{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff}
+  .hot-item a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+  .hot-item a:hover{color:var(--accent)}
+  .hot-heat{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  .side-ad{background:linear-gradient(135deg,#fff5f8,#ffe4ec);border:1px solid #ffd7e2;border-radius:14px;padding:16px 18px}
   .composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px;cursor:pointer}
   .composer .ava{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
   .composer .hint{font-size:13px;color:var(--muted)}
@@ -106,7 +118,9 @@
     .topbar nav{order:3;width:100%}
     .search{order:2;flex:1}
     .search input{width:100%}
-    .wrap{padding:16px 12px 40px}
+    .wrap{padding:16px 12px 40px;display:block}
+    .main-col{max-width:none}
+    .side-col{display:none}
     .bigimg{font-size:90px}
   }
 </style>
@@ -135,6 +149,7 @@
 </div>
 
 <div class="wrap">
+  <div class="main-col">
   <a class="composer" th:href="@{/login}" th:if="${consumer == null}">
     <div class="ava">微</div>
     <span class="hint">登录后分享此刻…</span>
@@ -188,14 +203,26 @@
       <div class="text" style="color:#9c8f87" th:text="${ad1.material()}"></div>
       <a class="adbtn" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">查看详情</a>
     </article>
-    <article class="post adpost" th:if="${stat.index == 7 && ad2 != null && ad2.adId() != null}">
-      <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第8位</strong></div></div>
-      <div class="text" th:text="${ad2.title()}"></div>
-      <div class="text" style="color:#9c8f87" th:text="${ad2.material()}"></div>
-      <a class="adbtn" th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener">查看详情</a>
-    </article>
   </th:block>
   <div class="post" th:if="${ad1 == null || ad1.adId() == null}" style="color:#9c8f87;text-align:center">信息流广告位 · 暂无可投广告</div>
+  </div>
+  <aside class="side-col">
+    <div class="side-box">
+      <h4>🔥 热搜榜</h4>
+      <div class="hot-item" th:each="h, s : ${hotTopics}" th:if="${s.index < 8}">
+        <span class="hot-rank" th:classappend="${s.index < 3} ? 'top'" th:text="${s.index + 1}"></span>
+        <a th:href="@{/(tag=${h.topic})}">#<span th:text="${h.topic}"></span></a>
+        <span class="hot-heat" th:text="${h.heatText}"></span>
+      </div>
+    </div>
+    <div class="side-ad" th:if="${ad2 != null && ad2.adId() != null}">
+      <a th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:none;display:block">
+        <div style="font-size:11px;color:#9c8f87;margin-bottom:6px">推广</div>
+        <div style="font-size:14px;font-weight:700" th:text="${ad2.title()}"></div>
+        <div style="font-size:12px;color:#9c8f87;margin-top:4px" th:text="${ad2.material()}"></div>
+      </a>
+    </div>
+  </aside>
 </div>
 
 <footer class="site-nav">

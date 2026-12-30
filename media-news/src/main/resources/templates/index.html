@@ -22,7 +22,19 @@
   .search button{border:none;background:transparent;padding:0 12px;color:var(--accent);font-size:14px;cursor:pointer}
   .who{font-size:13px;color:var(--muted);white-space:nowrap}
   .who a{color:var(--accent);margin-left:12px}
-  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 40px}
+  .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 40px;display:flex;gap:28px;align-items:flex-start}
+  .main-col{flex:1;min-width:0}
+  .side-col{width:300px;flex-shrink:0;position:sticky;top:78px;display:flex;flex-direction:column;gap:18px}
+  .side-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .side-box h4{font-family:Georgia,"Songti SC",serif;font-size:15px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--ink)}
+  .hot-item{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #f0ece2;font-size:13.5px}
+  .hot-item:last-child{border-bottom:none}
+  .hot-rank{font-family:Georgia,serif;font-weight:700;font-style:italic;color:var(--muted);width:18px;text-align:center;flex-shrink:0}
+  .hot-item:nth-child(-n+3) .hot-rank{color:var(--accent)}
+  .hot-item a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#443f38}
+  .hot-item a:hover{color:var(--accent)}
+  .hot-heat{font-size:11px;color:var(--muted);white-space:nowrap}
+  .side-ad{background:linear-gradient(120deg,#1f2937,#111827);color:#fff;border-radius:10px;padding:16px 18px}
   .adslot{margin-bottom:22px;border-radius:10px;overflow:hidden}
   .adcard{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#1f2937,#111827);color:#fff;padding:20px 22px}
   .adimg{font-size:40px}
@@ -99,7 +111,8 @@
     .topbar nav a{padding:5px 9px}
     .search{order:2;flex:1}
     .search input{width:100%}
-    .wrap{padding:16px 12px 40px}
+    .wrap{padding:16px 12px 40px;display:block}
+    .side-col{display:none}
     .rowbody{flex-direction:column}
     .thumb{font-size:44px;align-self:flex-start}
     .bigimg{font-size:96px}
@@ -134,6 +147,7 @@
 </div>
 
 <div class="wrap">
+  <div class="main-col">
   <div class="adslot" th:if="${ad1 != null && ad1.adId() != null}">
     <a class="adcard" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">
       <div class="adimg" th:text="${ad1.image()}">📱</div>
@@ -175,18 +189,31 @@
         </div>
       </div>
     </article>
-    <div class="adslot inline" th:if="${stat.index == 3 && ad2 != null && ad2.adId() != null}">
-      <a class="adcard" th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener">
-        <div class="adimg" th:text="${ad2.image()}">📱</div>
-        <div class="adinfo">
-          <span class="adtag">广告 · 列表内插</span>
-          <div class="adtitle" th:text="${ad2.title()}"></div>
-          <div class="admat" th:text="${ad2.material()}"></div>
+  </th:block>
+  </div>
+  <aside class="side-col">
+    <div class="side-box">
+      <h4>热门新闻</h4>
+      <th:block th:each="h, hs : ${hotArticles}">
+        <div class="hot-item">
+          <span class="hot-rank" th:text="${hs.index + 1}"></span>
+          <a th:href="@{/article/{id}(id=${h.id})}" th:text="${h.title}"></a>
+          <span class="hot-heat" th:text="${h.likes} + ' 赞'"></span>
         </div>
-        <div class="adcta">查看详情</div>
+      </th:block>
+    </div>
+    <div class="side-ad" th:if="${ad2 != null && ad2.adId() != null}">
+      <a th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;display:block">
+        <div style="font-size:11px;opacity:.8;margin-bottom:6px">广告</div>
+        <div style="font-size:14px;font-weight:700" th:text="${ad2.title()}"></div>
+        <div style="font-size:12px;opacity:.85;margin-top:4px" th:text="${ad2.material()}"></div>
       </a>
     </div>
-  </th:block>
+    <div class="side-box">
+      <h4>订阅早报</h4>
+      <p style="font-size:13px;color:var(--muted)" th:text="'每天 7 点精选新闻摘要 · 已有 ' + ${subscriberCount} + ' 位读者'"></p>
+    </div>
+  </aside>
 </div>
 
 <footer class="site-nav">
