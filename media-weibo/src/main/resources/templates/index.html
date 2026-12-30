@@ -54,7 +54,8 @@
   .vbadge{background:var(--accent);color:#fff;font-size:9px;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
   .post-head span{font-size:12px;color:var(--muted);display:block}
   .text{font-size:14.5px;line-height:1.7;margin-bottom:10px}
-  .pimg{font-size:44px;background:#faf6f3;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px}
+  .pimg{font-size:44px;background:#faf6f3;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px;cursor:pointer;transition:transform .15s}
+  .pimg:hover{transform:scale(1.04)}
   .post-stats{display:flex;gap:20px;font-size:13px;color:var(--muted);border-top:1px solid #f5efeb;padding-top:10px}
   .post-stats button{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;padding:0;font-family:inherit;transition:color .15s}
   .post-stats button:hover{color:var(--ink)}
@@ -68,16 +69,16 @@
   .comments .cbody{flex:1;font-size:13.5px}
   .comments .cauthor{font-size:12px;color:var(--muted);margin-bottom:2px}
   .comments .ctext{color:#443f38}
-  .comment-form{display:flex;gap:8px;margin-top:12px}
-  .comment-form input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;background:#fff;outline:none}
+  .comment-form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+  .comment-form input{flex:1;padding:9px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;background:#fff;outline:none}
   .comment-form input:focus{border-color:var(--accent)}
-  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:18px;padding:8px 16px;font-size:13px;cursor:pointer}
+  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 18px;font-size:13px;cursor:pointer;white-space:nowrap}
   .site-nav{border-top:1px solid var(--line);background:var(--card);margin-top:36px;padding:22px 20px}
   .site-nav .fwrap{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .site-nav .ftitle{font-size:12px;color:var(--muted)}
   .site-nav a{font-size:13px;color:#443f38;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
   .site-nav a:hover{border-color:#d9cec6;background:#faf6f3}
-  .modal-overlay{position:fixed;inset:0;background:rgba(35,31,30,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999}
+  .modal-overlay{position:fixed;inset:0;background:rgba(35,31,30,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
   .modal{background:var(--card);border-radius:14px;padding:30px 32px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .2s ease}
   @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
   .modal .mi{font-size:40px;margin-bottom:10px}
@@ -87,6 +88,27 @@
   .modal .btn{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)}
   .modal .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   .modal .btn.ghost{background:#fff;color:var(--ink)}
+  .cm-modal{width:420px;max-width:92vw;text-align:left;padding:0}
+  .cm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700}
+  .cm-head button{border:none;background:none;cursor:pointer;font-size:18px;color:var(--muted)}
+  .cm-list{padding:12px 20px;max-height:46vh;overflow-y:auto}
+  .cm-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f0e8e2}
+  .cm-item:last-child{border-bottom:none}
+  .cm-ava{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .cm-body{flex:1;font-size:13.5px}
+  .cm-author{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .cm-text{color:#443f38}
+  .imgbox{text-align:center;max-width:90vw}
+  .bigimg{font-size:130px;line-height:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.3))}
+  .imgcap{margin-top:14px;color:#fff;font-size:14px}
+  @media (max-width:640px){
+    .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px}
+    .topbar nav{order:3;width:100%}
+    .search{order:2;flex:1}
+    .search input{width:100%}
+    .wrap{padding:16px 12px 40px}
+    .bigimg{font-size:90px}
+  }
 </style>
 </head>
 <body>
@@ -147,24 +169,17 @@
         <div><strong th:text="${p.author}"><span class="vbadge" th:if="${stat.index % 4 == 0}">V</span></strong><span th:text="${p.time}"></span></div>
       </div>
       <div class="text" th:attr="data-text=${p.text}"></div>
-      <div class="pimg" th:if="${p.image != null}" th:text="${p.image}"></div>
+      <div class="pimg" th:if="${p.image != null}" th:attr="data-img=${p.image},data-cap=${p.author}" th:text="${p.image}" onclick="zoomImg(this)"></div>
       <div class="post-stats">
         <button type="button" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" th:attr="data-id=${p.id}" onclick="toggleLike(this)">
           <span class="ic" th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${p.likes}"></span>
         </button>
-        <button type="button" th:attr="data-id=${p.id}" onclick="toggleComments(this)">
+        <button type="button" class="cm-btn" th:attr="data-id=${p.id}" onclick="openCommentModal(this.dataset.id)">
           <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(p.id)}"></span>
         </button>
         <button type="button" th:attr="data-id=${p.id}" onclick="repost(this)">
           <span class="ic">↗</span><span class="cnt" th:text="${p.reposts}"></span>
         </button>
-      </div>
-      <div class="comments" th:attr="data-cid=${p.id}">
-        <div class="clist"></div>
-        <div class="comment-form">
-          <input type="text" placeholder="写下你的评论…" th:attr="data-id=${p.id}">
-          <button type="button" onclick="submitComment(this)">发布</button>
-        </div>
       </div>
     </article>
     <article class="post adpost" th:if="${stat.index == 2 && ad1 != null && ad1.adId() != null}">
@@ -203,6 +218,24 @@
       <a class="btn primary" th:href="@{/login}">去登录</a>
       <button class="btn ghost" onclick="closeModal()">取消</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="commentModal" onclick="if(event.target===this)closeCommentModal()">
+  <div class="modal cm-modal">
+    <div class="cm-head"><span>评论</span><button type="button" onclick="closeCommentModal()">✕</button></div>
+    <div class="cm-list" id="cmList"></div>
+    <div class="comment-form">
+      <input type="text" id="cmInput" placeholder="写下你的评论…">
+      <button type="button" onclick="submitCommentModal()">发布</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="imgModal" onclick="closeImgModal()">
+  <div class="imgbox">
+    <div class="bigimg" id="bigImg"></div>
+    <div class="imgcap" id="imgCap"></div>
   </div>
 </div>
 
@@ -253,40 +286,44 @@
     if(d.login){ showModal(); return; }
     btn.querySelector('.cnt').textContent = d.reposts;
   }
-  async function toggleComments(btn){
-    const id = btn.dataset.id;
-    const box = document.querySelector('.comments[data-cid="' + id + '"]');
-    if(box.style.display === 'block'){ box.style.display = 'none'; return; }
-    box.style.display = 'block';
-    await loadComments(id);
+  let currentCommentId = null;
+  function openCommentModal(id){
+    currentCommentId = id;
+    document.getElementById('commentModal').style.display = 'flex';
+    loadCommentsModal(id);
   }
-  async function loadComments(id){
-    const box = document.querySelector('.comments[data-cid="' + id + '"]');
-    const list = box.querySelector('.clist');
+  function closeCommentModal(){ document.getElementById('commentModal').style.display='none'; }
+  async function loadCommentsModal(id){
+    const list = document.getElementById('cmList');
     const r = await fetch('/api/items/' + id + '/comments');
     const data = await r.json();
-    list.innerHTML = data.length === 0 ? '<div style="color:#9c8f87;font-size:13px">还没有评论，来抢沙发</div>' : '';
+    list.innerHTML = data.length === 0 ? '<div style="color:#9c8f87;font-size:13px;padding:8px 0">还没有评论，来抢沙发</div>' : '';
     data.forEach(c => {
       const div = document.createElement('div');
-      div.className = 'citem';
-      div.innerHTML = '<div class="cava">' + (c.author || '匿').charAt(0) + '</div><div class="cbody"><div class="cauthor">' + c.author + ' · ' + c.time + '</div><div class="ctext"></div></div>';
-      div.querySelector('.ctext').textContent = c.content;
+      div.className = 'cm-item';
+      div.innerHTML = '<div class="cm-ava">' + (c.author || '匿').charAt(0) + '</div><div class="cm-body"><div class="cm-author">' + c.author + ' · ' + c.time + '</div><div class="cm-text"></div></div>';
+      div.querySelector('.cm-text').textContent = c.content;
       list.appendChild(div);
     });
   }
-  async function submitComment(btn){
-    const input = btn.parentElement.querySelector('input');
-    const id = input.dataset.id;
+  async function submitCommentModal(){
+    const input = document.getElementById('cmInput');
     const content = input.value.trim();
     if(!content){ input.focus(); return; }
-    const r = await fetch('/api/items/' + id + '/comment?content=' + encodeURIComponent(content), {method:'POST'});
+    const r = await fetch('/api/items/' + currentCommentId + '/comment?content=' + encodeURIComponent(content), {method:'POST'});
     const d = await r.json();
     if(d.login){ showModal(); return; }
     input.value = '';
-    const btn2 = document.querySelector('button[data-id="' + id + '"][onclick^="toggleComments"]');
-    if(btn2) btn2.querySelector('.cnt').textContent = d.count;
-    await loadComments(id);
+    const btn = document.querySelector('.cm-btn[data-id="' + currentCommentId + '"]');
+    if(btn) btn.querySelector('.cnt').textContent = d.count;
+    await loadCommentsModal(currentCommentId);
   }
+  function zoomImg(el){
+    document.getElementById('bigImg').textContent = el.dataset.img;
+    document.getElementById('imgCap').textContent = el.dataset.cap || '';
+    document.getElementById('imgModal').style.display = 'flex';
+  }
+  function closeImgModal(){ document.getElementById('imgModal').style.display='none'; }
 </script>
 </body>
 </html>

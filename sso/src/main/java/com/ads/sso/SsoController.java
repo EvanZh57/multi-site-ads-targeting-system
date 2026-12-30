@@ -66,7 +66,7 @@ public class SsoController {
                 Map.of("name", "广告平台", "url", adUrl, "desc", "一站式广告投放与数据管理", "color", "#7c3aed", "icon", "📊"),
                 Map.of("name", "每日新闻", "url", newsUrl, "desc", "看天下，知热点", "color", "#2563eb", "icon", "📰"),
                 Map.of("name", "微视界", "url", weiboUrl, "desc", "分享新鲜事", "color", "#e11d48", "icon", "💬"),
-                Map.of("name", "抖不停", "url", douyinUrl, "desc", "记录美好生活", "color", "#fe2c55", "icon", "🎵")
+                Map.of("name", "沸点", "url", douyinUrl, "desc", "发现当下最热", "color", "#f59e0b", "icon", "🎬")
         ));
         return "home";
     }

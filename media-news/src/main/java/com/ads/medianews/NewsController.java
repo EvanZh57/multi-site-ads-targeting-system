@@ -95,6 +95,18 @@ public class NewsController {
         return "index";
     }
 
+    /** 文章详情页：完整内容、配图放大与评论。 */
+    @GetMapping("/article/{id}")
+    public String article(@PathVariable Long id, HttpServletRequest req, Model m) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        Article a = repo.findById(id).orElse(null);
+        if (a == null) return "redirect:/";
+        m.addAttribute("a", a);
+        m.addAttribute("liked", c != null && Likes.contains(a.likedUids, c.uid2()));
+        m.addAttribute("commentCount", commentRepo.countByItemId(id));
+        return "article";
+    }
+
     @GetMapping("/ad/click")
     public String adClick(@RequestParam Long adId, @RequestParam Long slotId, HttpServletRequest req) {
         Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);

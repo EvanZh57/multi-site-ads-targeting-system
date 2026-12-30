@@ -24,6 +24,9 @@ public class Article {
 
     public String author;
 
+    /** 配图（emoji），详情页展示并可点击放大。 */
+    public String image;
+
     public String time;
 
     public long likes;
@@ -38,12 +41,13 @@ public class Article {
 
     public Article() {}
 
-    public Article(String title, String body, String category, String author, String time) {
+    public Article(String title, String body, String category, String author, String time, String image) {
         this.title = title;
         this.body = body;
         this.category = category;
         this.author = author;
         this.time = time;
+        this.image = image;
         this.likes = 0;
         this.likedUids = "";
     }

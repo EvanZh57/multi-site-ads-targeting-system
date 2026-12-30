@@ -37,8 +37,13 @@
   .article .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .cat{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:3px;padding:2px 9px;letter-spacing:1px}
   .read{font-size:12px;color:var(--muted)}
+  .rowbody{display:flex;gap:16px;align-items:flex-start}
+  .rowbody .main{flex:1;min-width:0}
   .article h3{font-family:Georgia,"Songti SC","STSong",serif;font-size:20px;line-height:1.5;margin-bottom:9px;font-weight:700}
+  .article h3 a:hover{color:var(--accent)}
   .article p{font-size:14.5px;color:#443f38;line-height:1.8;margin-bottom:4px}
+  .thumb{font-size:58px;line-height:1;flex-shrink:0;cursor:pointer;background:#faf7f0;border:1px solid var(--line);border-radius:10px;padding:12px;transition:transform .15s}
+  .thumb:hover{transform:scale(1.06)}
   .foot{display:flex;align-items:center;gap:18px;margin-top:14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
   .foot .meta{display:flex;align-items:center;gap:14px}
   .act{display:flex;align-items:center;gap:16px;margin-left:auto}
@@ -47,17 +52,6 @@
   .act .like-btn.liked{color:var(--accent)}
   .act .ic{font-size:15px;line-height:1}
   .adslot.inline{margin:0 0 16px}
-  .comments{background:#faf7f0;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px;display:none}
-  .comments .citem{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-  .comments .citem:last-child{border-bottom:none}
-  .comments .cava{width:28px;height:28px;border-radius:50%;background:#e6e0d4;color:#6b6358;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
-  .comments .cbody{flex:1;font-size:13.5px}
-  .comments .cauthor{font-size:12px;color:var(--muted);margin-bottom:2px}
-  .comments .ctext{color:#443f38}
-  .comment-form{display:flex;gap:8px;margin-top:12px}
-  .comment-form input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:18px;font-size:13px;background:#fff;outline:none}
-  .comment-form input:focus{border-color:var(--accent)}
-  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:18px;padding:8px 16px;font-size:13px;cursor:pointer}
   .newsletter{border-bottom:1px solid var(--line);padding:26px 20px}
   .newsletter .nwrap{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .newsletter strong{font-family:Georgia,"Songti SC",serif;font-size:18px;display:block;margin-bottom:5px;color:var(--ink)}
@@ -72,7 +66,7 @@
   .site-nav .ftitle{font-size:12px;color:var(--muted)}
   .site-nav a{font-size:13px;color:#443f38;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
   .site-nav a:hover{border-color:#c9c0b0;background:#faf7f0}
-  .modal-overlay{position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999}
+  .modal-overlay{position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
   .modal{background:var(--card);border-radius:14px;padding:30px 32px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .2s ease}
   @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
   .modal .mi{font-size:40px;margin-bottom:10px}
@@ -82,6 +76,34 @@
   .modal .btn{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)}
   .modal .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   .modal .btn.ghost{background:#fff;color:var(--ink)}
+  .cm-modal{width:420px;max-width:92vw;text-align:left;padding:0}
+  .cm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700}
+  .cm-head button{border:none;background:none;cursor:pointer;font-size:18px;color:var(--muted)}
+  .cm-list{padding:12px 20px;max-height:46vh;overflow-y:auto}
+  .cm-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .cm-item:last-child{border-bottom:none}
+  .cm-ava{width:30px;height:30px;border-radius:50%;background:#e6e0d4;color:#6b6358;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .cm-body{flex:1;font-size:13.5px}
+  .cm-author{font-size:12px;color:var(--muted);margin-bottom:2px}
+  .cm-text{color:#443f38}
+  .comment-form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+  .comment-form input{flex:1;padding:9px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;background:#fff;outline:none}
+  .comment-form input:focus{border-color:var(--accent)}
+  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 18px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .imgbox{text-align:center;max-width:90vw}
+  .bigimg{font-size:140px;line-height:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.3))}
+  .imgcap{margin-top:14px;color:#fff;font-size:14px}
+  @media (max-width:640px){
+    .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px}
+    .topbar nav{order:3;width:100%;overflow-x:auto;white-space:nowrap}
+    .topbar nav a{padding:5px 9px}
+    .search{order:2;flex:1}
+    .search input{width:100%}
+    .wrap{padding:16px 12px 40px}
+    .rowbody{flex-direction:column}
+    .thumb{font-size:44px;align-self:flex-start}
+    .bigimg{font-size:96px}
+  }
 </style>
 </head>
 <body>
@@ -128,8 +150,13 @@
   <th:block th:each="a, stat : ${items}">
     <article class="article" th:attr="data-id=${a.id}">
       <div class="head"><span class="cat" th:text="${a.category}"></span><span class="read" th:text="${2 + #strings.length(a.body) / 20} + ' 分钟阅读'"></span></div>
-      <h3 th:text="${a.title}"></h3>
-      <p th:text="${a.body}"></p>
+      <div class="rowbody">
+        <div class="main">
+          <h3><a th:href="@{/article/{id}(id=${a.id})}" th:text="${a.title}"></a></h3>
+          <p th:text="${a.body}"></p>
+        </div>
+        <div class="thumb" th:if="${a.image != null}" th:attr="data-img=${a.image},data-cap=${a.title}" th:text="${a.image}" onclick="zoomImg(this)"></div>
+      </div>
       <div class="foot">
         <div class="meta">
           <span th:text="${a.author}"></span>
@@ -139,19 +166,12 @@
           <button type="button" class="like-btn" th:classappend="${likedIds.contains(a.id)} ? 'liked'" th:attr="data-id=${a.id}" onclick="toggleLike(this)">
             <span class="ic" th:text="${likedIds.contains(a.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${a.likes}"></span>
           </button>
-          <button type="button" th:attr="data-id=${a.id}" onclick="toggleComments(this)">
+          <button type="button" class="cm-btn" th:attr="data-id=${a.id}" onclick="openCommentModal(this.dataset.id)">
             <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(a.id)}"></span>
           </button>
           <button type="button" th:attr="data-id=${a.id}" onclick="repost(this)">
             <span class="ic">↗</span><span class="cnt" th:text="${a.reposts}"></span>
           </button>
-        </div>
-      </div>
-      <div class="comments" th:attr="data-cid=${a.id}">
-        <div class="clist"></div>
-        <div class="comment-form">
-          <input type="text" placeholder="写下你的评论…" th:attr="data-id=${a.id}">
-          <button type="button" onclick="submitComment(this)">发布</button>
         </div>
       </div>
     </article>
@@ -206,7 +226,26 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="commentModal" onclick="if(event.target===this)closeCommentModal()">
+  <div class="modal cm-modal">
+    <div class="cm-head"><span>评论</span><button type="button" onclick="closeCommentModal()">✕</button></div>
+    <div class="cm-list" id="cmList"></div>
+    <div class="comment-form">
+      <input type="text" id="cmInput" placeholder="写下你的评论…">
+      <button type="button" onclick="submitCommentModal()">发布</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="imgModal" onclick="closeImgModal()">
+  <div class="imgbox">
+    <div class="bigimg" id="bigImg"></div>
+    <div class="imgcap" id="imgCap"></div>
+  </div>
+</div>
+
 <script>
+  let currentCommentId = null;
   function showModal(){ document.getElementById('loginModal').style.display='flex'; }
   function closeModal(){ document.getElementById('loginModal').style.display='none'; }
 
@@ -230,43 +269,46 @@
     btn.querySelector('.ic').textContent = '↗';
   }
 
-  async function toggleComments(btn){
-    const id = btn.dataset.id;
-    const box = document.querySelector('.comments[data-cid="' + id + '"]');
-    if(box.style.display === 'block'){ box.style.display = 'none'; return; }
-    box.style.display = 'block';
-    await loadComments(id);
+  function openCommentModal(id){
+    currentCommentId = id;
+    document.getElementById('commentModal').style.display = 'flex';
+    loadCommentsModal(id);
   }
+  function closeCommentModal(){ document.getElementById('commentModal').style.display='none'; }
 
-  async function loadComments(id){
-    const box = document.querySelector('.comments[data-cid="' + id + '"]');
-    const list = box.querySelector('.clist');
+  async function loadCommentsModal(id){
+    const list = document.getElementById('cmList');
     const r = await fetch('/api/items/' + id + '/comments');
     const data = await r.json();
-    list.innerHTML = data.length === 0 ? '<div style="color:#a89f90;font-size:13px">还没有评论，来抢沙发</div>' : '';
+    list.innerHTML = data.length === 0 ? '<div style="color:#a89f90;font-size:13px;padding:8px 0">还没有评论，来抢沙发</div>' : '';
     data.forEach(c => {
       const div = document.createElement('div');
-      div.className = 'citem';
-      div.innerHTML = '<div class="cava">' + (c.author || '匿').charAt(0) + '</div><div class="cbody"><div class="cauthor">' + c.author + ' · ' + c.time + '</div><div class="ctext"></div></div>';
-      div.querySelector('.ctext').textContent = c.content;
+      div.className = 'cm-item';
+      div.innerHTML = '<div class="cm-ava">' + (c.author || '匿').charAt(0) + '</div><div class="cm-body"><div class="cm-author">' + c.author + ' · ' + c.time + '</div><div class="cm-text"></div></div>';
+      div.querySelector('.cm-text').textContent = c.content;
       list.appendChild(div);
     });
   }
 
-  async function submitComment(btn){
-    const input = btn.parentElement.querySelector('input');
-    const id = input.dataset.id;
+  async function submitCommentModal(){
+    const input = document.getElementById('cmInput');
     const content = input.value.trim();
     if(!content){ input.focus(); return; }
-    const r = await fetch('/api/items/' + id + '/comment?content=' + encodeURIComponent(content), {method:'POST'});
+    const r = await fetch('/api/items/' + currentCommentId + '/comment?content=' + encodeURIComponent(content), {method:'POST'});
     const d = await r.json();
     if(d.login){ showModal(); return; }
     input.value = '';
-    // 更新计数按钮
-    const btn2 = document.querySelector('button[data-id="' + id + '"][onclick^="toggleComments"]');
-    if(btn2) btn2.querySelector('.cnt').textContent = d.count;
-    await loadComments(id);
+    const btn = document.querySelector('.cm-btn[data-id="' + currentCommentId + '"]');
+    if(btn) btn.querySelector('.cnt').textContent = d.count;
+    await loadCommentsModal(currentCommentId);
   }
+
+  function zoomImg(el){
+    document.getElementById('bigImg').textContent = el.dataset.img;
+    document.getElementById('imgCap').textContent = el.dataset.cap || '';
+    document.getElementById('imgModal').style.display = 'flex';
+  }
+  function closeImgModal(){ document.getElementById('imgModal').style.display='none'; }
 
   async function submitSubscribe(e){
     e.preventDefault();
