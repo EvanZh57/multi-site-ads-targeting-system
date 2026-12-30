@@ -62,6 +62,8 @@
   .c-follow{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap;transition:all .15s}
   .c-follow:hover{background:var(--accent);color:#1c1917}
   .c-follow.on{background:var(--card2);border-color:var(--line);color:var(--muted)}
+  .drawer-btn{display:none}
+  .drawer-mask{display:none}
   .video{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:18px;height:560px;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .cover{font-size:150px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5));display:inline-block}
   .playbtn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:all .2s;z-index:5}
@@ -127,7 +129,10 @@
     .sidebar nav{flex-direction:row;flex-wrap:wrap}
     .sidebar nav a{padding:8px 14px}
     .feed{width:100%;max-width:none;padding:0}
-    .right-col{display:none}
+    .right-col{position:fixed;top:0;right:0;bottom:0;width:288px;max-width:82vw;background:var(--card);z-index:1001;transform:translateX(100%);transition:transform .25s;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-6px 0 24px rgba(0,0,0,.4)}
+    .right-col.open{transform:translateX(0)}
+    .drawer-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card2);color:var(--accent);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap}
+    .drawer-mask.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000}
     .video{height:auto;min-height:460px}
     .cover{font-size:110px}
   }
@@ -141,6 +146,7 @@
     <a th:href="@{/(tab='hot')}" th:classappend="${tab == 'hot'} ? 'active'">热门</a>
   </div>
   <div class="search"><form style="display:flex;gap:8px;flex:1" th:action="@{/}" method="get"><input type="text" name="q" placeholder="搜索视频" th:value="${q}"><button type="submit">⌕</button></form></div>
+  <button class="drawer-btn" type="button" onclick="toggleDrawer()">榜单</button>
   <div class="who">
     <th:block th:if="${consumer != null}">
       <b th:text="${consumer.label}"></b>
@@ -230,7 +236,7 @@
     </div>
   </footer>
 </div>
-  <aside class="right-col">
+  <aside class="right-col" id="sideCol">
     <div class="rbox">
       <h4>🔥 热门视频</h4>
       <div class="rhot" th:each="hv, hs : ${hotVideos}">
@@ -258,6 +264,8 @@
     </div>
   </aside>
 </div>
+
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
 
 <div class="modal-overlay" id="loginModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
@@ -342,6 +350,14 @@
   function followCreator(btn){
     if(btn.classList.contains('on')){ btn.classList.remove('on'); btn.textContent='关注'; }
     else { btn.classList.add('on'); btn.textContent='已关注'; }
+  }
+  function toggleDrawer(){
+    document.getElementById('sideCol').classList.toggle('open');
+    document.getElementById('drawerMask').classList.toggle('show');
+  }
+  function closeDrawer(){
+    document.getElementById('sideCol').classList.remove('open');
+    document.getElementById('drawerMask').classList.remove('show');
   }
 </script>
 </body>

@@ -43,6 +43,8 @@
   .follow-btn{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap;transition:all .15s}
   .follow-btn:hover{background:var(--accent);color:#fff}
   .follow-btn.on{background:#f5efeb;border-color:#d9cec6;color:var(--muted)}
+  .drawer-btn{display:none}
+  .drawer-mask{display:none}
   .composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px;cursor:pointer}
   .composer .ava{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
   .composer .hint{font-size:13px;color:var(--muted)}
@@ -129,7 +131,10 @@
     .search input{width:100%}
     .wrap{padding:16px 12px 40px;display:block}
     .main-col{max-width:none}
-    .side-col{display:none}
+    .side-col{position:fixed;top:0;right:0;bottom:0;width:288px;max-width:82vw;background:var(--bg);z-index:1001;transform:translateX(100%);transition:transform .25s;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+    .side-col.open{transform:translateX(0)}
+    .drawer-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap}
+    .drawer-mask.show{display:block;position:fixed;inset:0;background:rgba(35,31,30,.45);z-index:1000}
     .bigimg{font-size:90px}
   }
 </style>
@@ -145,6 +150,7 @@
     <input type="text" name="q" placeholder="搜索微博" th:value="${q}">
     <button type="submit">⌕</button>
   </form>
+  <button class="drawer-btn" type="button" onclick="toggleDrawer()">榜单</button>
   <div class="who">
     <th:block th:if="${consumer != null}">
       <b th:text="${consumer.label}"></b>
@@ -215,7 +221,7 @@
   </th:block>
   <div class="post" th:if="${ad1 == null || ad1.adId() == null}" style="color:#9c8f87;text-align:center">信息流广告位 · 暂无可投广告</div>
   </div>
-  <aside class="side-col">
+  <aside class="side-col" id="sideCol">
     <div class="side-box">
       <h4>推荐关注</h4>
       <div class="author-item" th:each="t : ${topAuthors}">
@@ -236,6 +242,8 @@
     </div>
   </aside>
 </div>
+
+<div class="drawer-mask" id="drawerMask" onclick="closeDrawer()"></div>
 
 <footer class="site-nav">
   <div class="fwrap">
@@ -363,6 +371,14 @@
     document.getElementById('imgModal').style.display = 'flex';
   }
   function closeImgModal(){ document.getElementById('imgModal').style.display='none'; }
+  function toggleDrawer(){
+    document.getElementById('sideCol').classList.toggle('open');
+    document.getElementById('drawerMask').classList.toggle('show');
+  }
+  function closeDrawer(){
+    document.getElementById('sideCol').classList.remove('open');
+    document.getElementById('drawerMask').classList.remove('show');
+  }
   function followAuthor(btn){
     if(btn.classList.contains('on')){ btn.classList.remove('on'); btn.textContent='+ 关注'; }
     else { btn.classList.add('on'); btn.textContent='已关注'; }
