@@ -7,8 +7,10 @@ import com.ads.common.SsoInterceptor;
 import com.ads.common.Uid2Identity;
 import com.ads.medianews.entities.Article;
 import com.ads.medianews.entities.Comment;
+import com.ads.medianews.entities.Subscription;
 import com.ads.medianews.repos.ArticleRepo;
 import com.ads.medianews.repos.CommentRepo;
+import com.ads.medianews.repos.SubscriptionRepo;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -32,14 +34,16 @@ public class NewsController {
 
     private final ArticleRepo repo;
     private final CommentRepo commentRepo;
+    private final SubscriptionRepo subscriptionRepo;
     private final MediaAdClient adClient;
 
     @Value("${app.ecommerce.base-url:http://localhost:8081}")
     private String ecomBaseUrl;
 
-    public NewsController(ArticleRepo repo, CommentRepo commentRepo, MediaAdClient adClient) {
+    public NewsController(ArticleRepo repo, CommentRepo commentRepo, SubscriptionRepo subscriptionRepo, MediaAdClient adClient) {
         this.repo = repo;
         this.commentRepo = commentRepo;
+        this.subscriptionRepo = subscriptionRepo;
         this.adClient = adClient;
     }
 
@@ -84,6 +88,10 @@ public class NewsController {
         Map<Long, Long> commentCounts = new HashMap<>();
         for (Article a : items) commentCounts.put(a.id, commentRepo.countByItemId(a.id));
         m.addAttribute("commentCounts", commentCounts);
+
+        // 订阅状态
+        m.addAttribute("subscriberCount", subscriptionRepo.count());
+        m.addAttribute("subscribed", c != null && subscriptionRepo.existsByUid2(c.uid2()));
         return "index";
     }
 
@@ -156,6 +164,20 @@ public class NewsController {
             out.add(row);
         }
         return out;
+    }
+
+    /** 订阅 / 取消订阅每日早报（AJAX）。未登录返回 login=true。 */
+    @PostMapping("/api/subscribe")
+    @ResponseBody
+    public Map<String, Object> subscribe(HttpServletRequest req) {
+        Uid2Identity c = (Uid2Identity) req.getAttribute(SsoInterceptor.UID2_ATTR);
+        if (c == null) return Map.of("ok", false, "login", true);
+        if (subscriptionRepo.existsByUid2(c.uid2())) {
+            subscriptionRepo.deleteByUid2(c.uid2());
+            return Map.of("ok", true, "subscribed", false, "count", subscriptionRepo.count());
+        }
+        subscriptionRepo.save(new Subscription(c.uid2()));
+        return Map.of("ok", true, "subscribed", true, "count", subscriptionRepo.count());
     }
 
     /** 媒体站内容接口：返回文章列表的 JSON。 */

@@ -61,7 +61,8 @@
   .newsletter{margin-top:26px;background:var(--ink);color:#fff;border-radius:10px;padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .newsletter strong{font-family:Georgia,"Songti SC",serif;font-size:18px;display:block;margin-bottom:5px}
   .newsletter p{font-size:13px;color:#b8b2a8}
-  .newsletter .sub{background:var(--accent);color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:600}
+  .newsletter .sub{background:var(--accent);color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .15s}
+  .newsletter .sub.on{background:#fff;color:var(--accent);border:1px solid var(--accent)}
   .site-nav{border-top:1px solid var(--line);background:var(--card);margin-top:36px;padding:22px 20px}
   .site-nav .fwrap{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .site-nav .ftitle{font-size:12px;color:var(--muted)}
@@ -164,8 +165,10 @@
   </th:block>
 
   <div class="newsletter">
-    <div><strong>每日早报，送到你的收件箱</strong><p>每天 7 点，一份精选新闻摘要。</p></div>
-    <a class="sub" href="#">订阅</a>
+    <div><strong>每日早报，送到你的收件箱</strong><p th:text="'每天 7 点，一份精选新闻摘要 · 已有 ' + ${subscriberCount} + ' 位订阅者'"></p></div>
+    <button class="sub" id="subscribeBtn" type="button" th:classappend="${subscribed} ? 'on'" onclick="toggleSubscribe(this)">
+      <span th:text="${subscribed} ? '已订阅 ✓' : '订阅'"></span>
+    </button>
   </div>
 </div>
 
@@ -252,6 +255,16 @@
     const btn2 = document.querySelector('button[data-id="' + id + '"][onclick^="toggleComments"]');
     if(btn2) btn2.querySelector('.cnt').textContent = d.count;
     await loadComments(id);
+  }
+
+  async function toggleSubscribe(btn){
+    const d = await post('/api/subscribe');
+    if(d.login){ showModal(); return; }
+    btn.classList.toggle('on', d.subscribed);
+    btn.querySelector('span').textContent = d.subscribed ? '已订阅 ✓' : '订阅';
+    // 更新订阅数
+    const p = document.querySelector('.newsletter p');
+    if(p) p.textContent = '每天 7 点，一份精选新闻摘要 · 已有 ' + d.count + ' 位订阅者';
   }
 </script>
 </body>
