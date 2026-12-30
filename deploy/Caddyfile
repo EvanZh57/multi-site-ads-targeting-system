@@ -1,27 +1,26 @@
 # 反向代理配置：6 个子域名 -> 6 个服务
-# 首次部署用 HTTP（http:// 前缀）。等域名 DNS 解析到服务器后，
-# 删掉每个站点前的 "http://" 前缀，Caddy 会自动申请并续期 Let's Encrypt HTTPS 证书。
+# Caddy 自动申请并续期 Let's Encrypt HTTPS 证书（需域名能通过公网 HTTP-01/TLS-ALPN-01 验证）
 
-http://sso.adtargetpro.site {
+sso.adtargetpro.site {
     reverse_proxy sso:8080
 }
 
-http://shop.adtargetpro.site {
+shop.adtargetpro.site {
     reverse_proxy ecommerce:8081
 }
 
-http://ad.adtargetpro.site {
+ad.adtargetpro.site {
     reverse_proxy adplatform:8082
 }
 
-http://news.adtargetpro.site {
+news.adtargetpro.site {
     reverse_proxy media-news:8083
 }
 
-http://weibo.adtargetpro.site {
+weibo.adtargetpro.site {
     reverse_proxy media-weibo:8084
 }
 
-http://douyin.adtargetpro.site {
+douyin.adtargetpro.site {
     reverse_proxy media-douyin:8085
 }
