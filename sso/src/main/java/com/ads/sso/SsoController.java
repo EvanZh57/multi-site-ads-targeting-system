@@ -64,7 +64,7 @@ public class SsoController {
         m.addAttribute("sites", List.of(
                 Map.of("name", "优选商城", "url", ecomUrl, "desc", "正品好物，天天低价", "color", "#ea580c", "icon", "🛒"),
                 Map.of("name", "广告平台", "url", adUrl, "desc", "一站式广告投放与数据管理", "color", "#7c3aed", "icon", "📊"),
-                Map.of("name", "每日新闻", "url", newsUrl, "desc", "看天下，知热点", "color", "#2563eb", "icon", "📰"),
+                Map.of("name", "每日新闻", "url", newsUrl, "desc", "看天下，知热点", "color", "#b3261e", "icon", "📰"),
                 Map.of("name", "微视界", "url", weiboUrl, "desc", "分享新鲜事", "color", "#e11d48", "icon", "💬"),
                 Map.of("name", "沸点", "url", douyinUrl, "desc", "发现当下最热", "color", "#f59e0b", "icon", "🎬")
         ));

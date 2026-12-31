@@ -5,95 +5,128 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>多站点导航</title>
 <style>
-  :root{--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5}
+  :root{--bg:#070912;--ink:#eef1ff;--muted:#8c93b0;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.04);--accent:#7c6cff;--cyan:#22d3ee}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#f6f7f9;color:var(--ink);-webkit-font-smoothing:antialiased}
-  a{text-decoration:none}
-  .nav{background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:15px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-  .brand{font-weight:800;font-size:17px;letter-spacing:-.02em}
-  .brand .dot{color:var(--accent)}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;position:relative}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(720px 480px at 12% -6%,rgba(124,108,255,.38),transparent 70%),radial-gradient(620px 460px at 92% 0%,rgba(34,211,238,.24),transparent 70%),radial-gradient(820px 560px at 50% 108%,rgba(244,63,94,.18),transparent 70%)}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.55) .6px,transparent 0);background-size:3px 3px;opacity:.18;pointer-events:none}
+  a{color:inherit;text-decoration:none}
+
+  .nav{position:sticky;top:0;z-index:10;background:rgba(7,9,18,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:1100px;margin:0 auto;padding:14px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .brand{font-weight:800;font-size:17px;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+  .brand .m{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#7c6cff,#22d3ee);display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 6px 18px rgba(124,108,255,.45)}
+  .brand .dot{background:linear-gradient(90deg,#7c6cff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
   .nav-user{font-size:13px;color:var(--muted)}
   .nav-user b{color:var(--ink);font-weight:600}
-  .nav-user a{color:var(--accent);text-decoration:none;margin-left:12px;font-weight:600}
-  .hero{background:linear-gradient(135deg,#4f46e5,#7c3aed 60%,#9333ea);color:#fff;padding:64px 24px 72px;text-align:center}
-  .hero .badge{display:inline-block;font-size:12px;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 14px;margin-bottom:18px;letter-spacing:1px}
-  .hero h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
-  .hero p{font-size:15px;opacity:.9;max-width:560px;margin:0 auto;line-height:1.8}
-  .hero .stats{display:flex;gap:40px;justify-content:center;margin-top:30px}
-  .hero .stat{text-align:center}
-  .hero .stat b{font-size:26px;font-weight:800;display:block}
-  .hero .stat span{font-size:12px;opacity:.8}
-  .wrap{max-width:1060px;margin:0 auto;padding:40px 24px 64px}
-  .section-title{font-size:15px;font-weight:700;color:var(--ink);margin:8px 0 16px}
-  .section-sub{font-size:13px;color:var(--muted);margin:-8px 0 20px}
-  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:44px}
-  .feature{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
-  .feature .fi{width:42px;height:42px;border-radius:12px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:14px}
-  .feature .ft{font-weight:700;font-size:15px;margin-bottom:6px}
-  .feature .fd{font-size:13px;color:var(--muted);line-height:1.7}
+  .nav-user a{color:#b7adff;margin-left:12px;font-weight:600}
+  .nav-user a:hover{color:#fff}
+
+  .hero{position:relative;text-align:center;padding:84px 24px 70px;max-width:900px;margin:0 auto}
+  .hero .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:6px 16px;margin-bottom:22px;letter-spacing:2px;color:#c9c3ff;backdrop-filter:blur(8px)}
+  .hero .badge i{width:6px;height:6px;border-radius:50%;background:#22d3ee;box-shadow:0 0 10px #22d3ee;font-style:normal}
+  .hero h1{font-size:clamp(30px,5vw,50px);font-weight:900;letter-spacing:-.02em;line-height:1.2;margin-bottom:18px;background:linear-gradient(100deg,#fff 10%,#c9c3ff 45%,#7bdff2 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{font-size:15px;color:#a6accb;max-width:580px;margin:0 auto;line-height:1.9}
+  .hero .stats{display:flex;gap:18px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+  .hero .stat{min-width:128px;padding:16px 22px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px)}
+  .hero .stat b{font-size:26px;font-weight:900;display:block;background:linear-gradient(120deg,#fff,#b7adff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .stat span{font-size:12px;color:var(--muted);letter-spacing:1px}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:10px 26px 70px;position:relative}
+  .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 18px}
+  .section-title{font-size:17px;font-weight:800;letter-spacing:.5px}
+  .section-sub{font-size:12.5px;color:var(--muted)}
+
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:46px}
+  .feature{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;backdrop-filter:blur(10px);overflow:hidden;transition:transform .2s,border-color .2s,background .2s}
+  .feature::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(124,108,255,.28),transparent 70%);pointer-events:none}
+  .feature:hover{transform:translateY(-4px);border-color:rgba(124,108,255,.45);background:rgba(255,255,255,.06)}
+  .feature .fi{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,rgba(124,108,255,.32),rgba(34,211,238,.22));border:1px solid rgba(124,108,255,.35);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:16px}
+  .feature .ft{font-weight:800;font-size:15.5px;margin-bottom:6px}
+  .feature .fd{font-size:13px;color:var(--muted);line-height:1.75}
+
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-  .site{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;display:block;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
-  .site:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(17,24,39,.08);border-color:#cbd5e1}
-  .site .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  .site .icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-  .site .name{font-weight:700;font-size:16px}
-  .site .url{font-size:12px;color:#9ca3af}
-  .site .desc{font-size:13px;color:var(--muted);line-height:1.6}
-  .site .go{display:flex;align-items:center;justify-content:flex-end;font-size:12px;color:var(--accent);margin-top:14px;font-weight:600;opacity:0;transition:opacity .15s}
-  .site:hover .go{opacity:1}
-  .footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:12px;color:var(--muted);background:#fff}
+  .site{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:24px;color:inherit;display:block;overflow:hidden;backdrop-filter:blur(10px);transition:transform .2s ease,box-shadow .25s ease,border-color .2s ease}
+  .site::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#7c6cff);opacity:.9}
+  .site::after{content:"";position:absolute;right:-50px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--glow,rgba(124,108,255,.3)),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
+  .site:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.2);box-shadow:0 20px 44px rgba(0,0,0,.45)}
+  .site:hover::after{opacity:1}
+  .site .head{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative}
+  .site .icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;border:1px solid rgba(255,255,255,.1)}
+  .site .name{font-weight:800;font-size:16.5px;margin-bottom:2px}
+  .site .url{font-size:12px;color:var(--muted);word-break:break-all}
+  .site .desc{font-size:13px;color:#a6accb;line-height:1.7;position:relative}
+  .site .go{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#b7adff;margin-top:16px;font-weight:700;position:relative}
+  .site .go .arrow{transition:transform .2s}
+  .site:hover .go .arrow{transform:translateX(4px)}
+
+  .footer{border-top:1px solid var(--line);padding:26px 24px;text-align:center;font-size:12px;color:var(--muted);letter-spacing:1px}
+
   @media (max-width:640px){
-    .hero h1{font-size:26px}
-    .hero .stats{gap:24px}
-    .wrap{padding:28px 16px 48px}
+    .nav-inner{padding:12px 16px}
+    .hero{padding:52px 18px 40px}
+    .hero .stats{gap:10px}
+    .hero .stat{min-width:100px;padding:12px 14px}
+    .hero .stat b{font-size:22px}
+    .wrap{padding:6px 16px 50px}
+    .feature{padding:20px;border-radius:18px}
+    .site{padding:20px;border-radius:18px}
   }
 </style>
 </head>
 <body>
 <div class="nav">
-  <div class="brand">多站点导航<span class="dot">.</span></div>
-  <div class="nav-user" th:if="${currentUser != null}">
-    运营账号 <b th:text="${currentUser.displayName}"></b>
-    <a href="/api/auth/logout">退出</a>
-  </div>
-  <div class="nav-user" th:if="${currentUser == null}">
-    <a href="/login">运营账号登录</a>
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="m">导</span>多站点导航<span class="dot">.</span></a>
+    <div class="nav-user" th:if="${currentUser != null}">
+      运营账号 <b th:text="${currentUser.displayName}"></b>
+      <a href="/api/auth/logout">退出</a>
+    </div>
+    <div class="nav-user" th:if="${currentUser == null}">
+      <a href="/login">运营账号登录</a>
+    </div>
   </div>
 </div>
 
 <div class="hero">
-  <div class="badge">多站点广告精准投放系统</div>
-  <h1>一个身份，畅游整个生态</h1>
+  <div class="badge"><i></i>多站点广告精准投放系统</div>
+  <h1>一个身份<br>畅游整个生态</h1>
   <p>电商、广告平台与三家媒体站点协同运转，基于 UID2 伪匿名身份与行为权重，实现广告的精准定向投放与效果结算。</p>
   <div class="stats">
-    <div class="stat"><b th:text="${sites.size()}">5</b><span>个独立站点</span></div>
-    <div class="stat"><b>3</b><span>家媒体站点</span></div>
-    <div class="stat"><b>1</b><span>套统一身份</span></div>
+    <div class="stat"><b th:text="${sites.size()}">5</b><span>独立站点</span></div>
+    <div class="stat"><b>3</b><span>媒体站点</span></div>
+    <div class="stat"><b>1</b><span>统一身份</span></div>
   </div>
 </div>
 
 <div class="wrap">
-  <div class="section-title">系统能力</div>
-  <div class="section-sub">几个核心模块，共同支撑广告从投放、曝光到结算的完整链路</div>
+  <div class="section-head">
+    <div class="section-title">系统能力</div>
+    <div class="section-sub">支撑广告从投放、曝光到结算的完整链路</div>
+  </div>
   <div class="features">
     <div class="feature"><div class="fi">🆔</div><div class="ft">统一身份认证</div><div class="fd">一次登录，跨站点共享会话，基于伪匿名 UID2 保护用户隐私。</div></div>
     <div class="feature"><div class="fi">🎯</div><div class="ft">行为精准投放</div><div class="fd">按用户兴趣与行为权重匹配广告，让曝光更贴合目标人群。</div></div>
     <div class="feature"><div class="fi">🖥️</div><div class="ft">多站点独立运营</div><div class="fd">电商、广告平台与新闻、微博、短视频各自独立，互不干扰。</div></div>
   </div>
 
-  <div class="section-title">选择站点</div>
-  <div class="section-sub">点击进入任意站点开始体验</div>
+  <div class="section-head">
+    <div class="section-title">选择站点</div>
+    <div class="section-sub">点击进入任意站点开始体验</div>
+  </div>
   <div class="grid">
-    <a class="site" th:each="s : ${sites}" th:href="${s.url}" target="_blank" rel="noopener">
+    <a class="site" th:each="s : ${sites}" th:href="${s.url}" target="_blank" rel="noopener"
+       th:style="'--c:' + ${s.color} + ';--glow:' + ${s.color} + '55'">
       <div class="head">
-        <div class="icon" th:style="'background:' + ${s.color} + '1a'" th:text="${s.icon}"></div>
+        <div class="icon" th:style="'background:' + ${s.color} + '22;color:' + ${s.color} + ';box-shadow:0 0 22px ' + ${s.color} + '33'" th:text="${s.icon}"></div>
         <div>
           <div class="name" th:text="${s.name}"></div>
           <div class="url" th:text="${s.url}"></div>
         </div>
       </div>
       <div class="desc" th:text="${s.desc}"></div>
-      <div class="go">进入站点 →</div>
+      <div class="go"><span>进入站点</span><span class="arrow">→</span></div>
     </a>
   </div>
 </div>

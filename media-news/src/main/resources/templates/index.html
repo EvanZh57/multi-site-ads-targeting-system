@@ -5,226 +5,307 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>每日新闻</title>
 <style>
-  :root{--paper:#f6f3ec;--ink:#1c1917;--muted:#8a8178;--line:#e6e0d4;--accent:#b91c1c;--accent-soft:#f3e5e5;--card:#fffdf8}
+  :root{
+    --paper:#f4efe4; --card:#fbf8f0; --ink:#1a1815; --ink-soft:#3f3a33; --muted:#7d7468;
+    --line:#d9d2c2; --accent:#b3261e; --accent-soft:#f0dcd6;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
+    --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background-color:var(--paper);background-image:radial-gradient(rgba(26,24,21,.03) 1px,transparent 0);background-size:5px 5px;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
   a{color:inherit;text-decoration:none}
-  .topbar{background:var(--card);border-bottom:2px solid var(--ink);padding:14px 26px;display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:30}
-  .logo{display:flex;align-items:baseline;gap:10px;font-family:Georgia,"Songti SC","STSong",serif}
-  .logo .m{background:var(--accent);color:#fff;font-size:15px;font-weight:700;padding:2px 9px;letter-spacing:2px}
-  .logo .name{font-size:22px;font-weight:700;letter-spacing:1px}
-  .topbar nav{display:flex;gap:2px}
-  .topbar nav a{font-size:14px;color:var(--muted);padding:6px 12px;border-bottom:2px solid transparent}
-  .topbar nav a:hover{color:var(--ink)}
-  .topbar nav a.active{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
-  .search{display:flex;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
-  .search input{padding:7px 14px;border:none;font-size:13px;width:170px;background:transparent;outline:none}
-  .search button{border:none;background:transparent;padding:0 12px;color:var(--accent);font-size:14px;cursor:pointer}
-  .who{font-size:13px;color:var(--muted);white-space:nowrap}
-  .who a{color:var(--accent);margin-left:12px}
-  .wrap{max-width:1120px;margin:0 auto;padding:16px 20px 40px;display:flex;gap:28px;align-items:flex-start}
+  ::selection{background:var(--accent);color:#fff}
+
+  /* 顶栏上的日期报头 */
+  .dateline{max-width:1120px;margin:0 auto;padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);letter-spacing:.5px}
+  .dateline .slogan{letter-spacing:3px;font-family:var(--serif)}
+
+  /* 吸顶主导航 */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(251,248,240,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--ink)}
+  .topbar-inner{max-width:1120px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:22px}
+  .logo{display:flex;align-items:center;gap:12px;font-family:var(--serif);flex-shrink:0}
+  .logo .m{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-size:19px;font-weight:800;border-radius:2px;box-shadow:3px 3px 0 var(--ink)}
+  .logo .name{font-size:24px;font-weight:800;letter-spacing:2px;line-height:1.1}
+  .logo .sub{display:block;font-family:var(--sans);font-size:10px;letter-spacing:3px;color:var(--muted);font-weight:400;margin-top:2px}
+  .topbar nav{display:flex;gap:2px;flex:1;justify-content:center}
+  .topbar nav a{font-family:var(--serif);font-size:15px;color:var(--ink-soft);padding:8px 13px;position:relative;letter-spacing:1px;transition:color .15s}
+  .topbar nav a:hover{color:var(--accent)}
+  .topbar nav a.active{color:var(--accent);font-weight:700}
+  .topbar nav a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:2px;height:2px;background:var(--accent);border-radius:2px}
+  .search{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px 3px 3px 14px;flex-shrink:0}
+  .search input{padding:5px 0;border:none;font-size:13px;width:130px;background:transparent;outline:none;color:var(--ink)}
+  .search button{border:none;background:var(--accent);color:#fff;width:27px;height:27px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .who{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+  .who a{color:var(--accent);margin-left:12px;font-weight:600}
+  .who b{color:var(--ink)}
+
+  /* 主体布局 */
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 20px 48px;display:flex;gap:32px;align-items:flex-start}
   .main-col{flex:1;min-width:0}
-  .side-col{width:300px;flex-shrink:0;position:sticky;top:62px;display:flex;flex-direction:column;gap:18px}
-  .side-box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-  .side-box h4{font-family:Georgia,"Songti SC",serif;font-size:15px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--ink)}
-  .hot-item{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #f0ece2;font-size:13.5px}
-  .hot-item:last-child{border-bottom:none}
-  .hot-rank{font-family:Georgia,serif;font-weight:700;font-style:italic;color:var(--muted);width:18px;text-align:center;flex-shrink:0}
-  .hot-item:nth-child(-n+3) .hot-rank{color:var(--accent)}
-  .hot-item a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#443f38}
-  .hot-item a:hover{color:var(--accent)}
-  .hot-heat{font-size:11px;color:var(--muted);white-space:nowrap}
-  .side-ad{background:linear-gradient(120deg,#1f2937,#111827);color:#fff;border-radius:10px;padding:16px 18px}
-  .cat-item{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #f0ece2;font-size:13.5px;color:#443f38}
-  .cat-item:last-child{border-bottom:none}
-  .cat-item:hover{color:var(--accent)}
-  .cat-cnt{font-size:11.5px;color:var(--muted);background:#faf7f0;border-radius:999px;padding:1px 9px}
-  .drawer-btn{display:none}
-  .drawer-mask{display:none}
-  .adslot{margin-bottom:22px;border-radius:10px;overflow:hidden}
-  .adcard{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#1f2937,#111827);color:#fff;padding:20px 22px}
-  .adimg{font-size:40px}
-  .adinfo{flex:1}
-  .adtag{display:inline-block;font-size:11px;background:rgba(255,255,255,.16);border-radius:4px;padding:2px 8px;margin-bottom:7px;letter-spacing:1px}
-  .adtitle{font-size:16px;font-weight:700;margin-bottom:4px}
-  .admat{font-size:13px;opacity:.85}
-  .adcta{background:#fff;color:#111;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:700;white-space:nowrap}
-  .adslot.empty{background:var(--card);border:1px dashed #c9c0b0;color:#a89f90;text-align:center;padding:24px;font-size:13px;border-radius:10px}
-  .article{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);padding:20px 22px;margin-bottom:16px;border-radius:0 8px 8px 0;transition:box-shadow .18s,transform .18s}
-  .article:hover{box-shadow:0 6px 18px rgba(28,25,23,.06)}
-  .article .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  .cat{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:3px;padding:2px 9px;letter-spacing:1px}
-  .read{font-size:12px;color:var(--muted)}
-  .rowbody{display:flex;gap:16px;align-items:flex-start}
+  .side-col{width:300px;flex-shrink:0;position:sticky;top:74px;display:flex;flex-direction:column;gap:20px}
+  .drawer-top{display:none}
+
+  /* 广告位 */
+  .adslot{margin-bottom:24px;border-radius:2px;overflow:hidden}
+  .adcard{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#1a1815,#2c2824);color:#fff;padding:20px 24px;position:relative;overflow:hidden}
+  .adcard::after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.35),transparent 70%);pointer-events:none}
+  .adimg{font-size:40px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+  .adinfo{flex:1;position:relative;z-index:1}
+  .adtag{display:inline-block;font-size:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:2px;padding:2px 8px;margin-bottom:8px;letter-spacing:2px}
+  .adtitle{font-family:var(--serif);font-size:17px;font-weight:700;margin-bottom:4px}
+  .admat{font-size:13px;opacity:.82}
+  .adcta{background:#fff;color:#1a1815;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;position:relative;z-index:1}
+  .adslot.empty{background:transparent;border:1px dashed var(--line);color:#a89f90;text-align:center;padding:26px;font-size:13px}
+
+  /* 文章卡片：报纸排版 */
+  .article{position:relative;padding:22px 0;border-bottom:1px solid var(--line)}
+  .article:last-child{border-bottom:none}
+  .article.lead{background:var(--card);border:1px solid var(--ink);border-radius:2px;padding:28px 30px;margin-bottom:10px;box-shadow:8px 8px 0 var(--accent-soft)}
+  .article .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .cat{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent);border:1px solid currentColor;padding:2px 8px;border-radius:2px;line-height:1.1}
+  .read{font-size:12px;color:var(--muted);letter-spacing:.5px}
+  .rowbody{display:flex;gap:22px;align-items:flex-start}
   .rowbody .main{flex:1;min-width:0}
-  .article h3{font-family:Georgia,"Songti SC","STSong",serif;font-size:20px;line-height:1.5;margin-bottom:9px;font-weight:700}
+  .article h3{font-family:var(--serif);font-size:22px;line-height:1.45;font-weight:800;letter-spacing:.3px;margin-bottom:10px}
+  .article h3 a{transition:color .18s}
   .article h3 a:hover{color:var(--accent)}
-  .article p{font-size:14.5px;color:#443f38;line-height:1.8;margin-bottom:4px}
-  .thumb{font-size:58px;line-height:1;flex-shrink:0;cursor:pointer;background:#faf7f0;border:1px solid var(--line);border-radius:10px;padding:12px;transition:transform .15s}
-  .thumb:hover{transform:scale(1.06)}
-  .foot{display:flex;align-items:center;gap:18px;margin-top:14px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+  .article p{font-size:14.5px;color:var(--ink-soft);line-height:1.9;margin-bottom:4px}
+  .lead h3{font-size:34px;line-height:1.32;letter-spacing:.5px}
+  .lead p{font-size:16px;line-height:1.95}
+  .lead .foot{margin-top:20px}
+  .thumb{width:96px;height:96px;display:flex;align-items:center;justify-content:center;font-size:50px;flex-shrink:0;cursor:pointer;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:10px;box-shadow:4px 4px 0 var(--accent-soft);transition:transform .2s,box-shadow .2s}
+  .thumb:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--accent-soft)}
+  .lead .thumb{width:132px;height:132px;font-size:74px;padding:16px;box-shadow:6px 6px 0 var(--accent)}
+  .foot{display:flex;align-items:center;gap:18px;margin-top:14px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
   .foot .meta{display:flex;align-items:center;gap:14px}
-  .act{display:flex;align-items:center;gap:16px;margin-left:auto}
-  .act button{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;padding:4px 2px;font-family:inherit;transition:color .15s}
-  .act button:hover{color:var(--ink)}
+  .foot .meta span:first-child{color:var(--ink-soft);font-weight:600}
+  .act{display:flex;align-items:center;gap:18px;margin-left:auto}
+  .act button{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;padding:4px 2px;font-family:inherit;transition:color .15s,transform .15s}
+  .act button:hover{color:var(--ink);transform:translateY(-1px)}
   .act .like-btn.liked{color:var(--accent)}
   .act .ic{font-size:15px;line-height:1}
-  .adslot.inline{margin:0 0 16px}
-  .newsletter{border-bottom:1px solid var(--line);padding:26px 20px}
-  .newsletter .nwrap{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .newsletter strong{font-family:Georgia,"Songti SC",serif;font-size:18px;display:block;margin-bottom:5px;color:var(--ink)}
+
+  /* 右侧栏 */
+  .side-box{background:var(--card);border:1px solid var(--ink);border-radius:2px;padding:20px 20px 16px;box-shadow:6px 6px 0 rgba(179,38,30,.10)}
+  .side-box h4{font-family:var(--serif);font-size:16px;letter-spacing:2px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+  .side-box h4 small{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:400}
+  .hot-item{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .hot-item:last-child{border-bottom:none;padding-bottom:2px}
+  .hot-rank{font-family:var(--serif);font-style:italic;font-size:20px;font-weight:800;color:var(--line);width:24px;flex-shrink:0;line-height:1.2}
+  .hot-item:nth-child(-n+3) .hot-rank{color:var(--accent)}
+  .hot-item a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-soft);font-size:13.5px}
+  .hot-item a:hover{color:var(--accent)}
+  .hot-heat{font-size:11px;color:var(--muted);white-space:nowrap}
+  .side-ad{background:linear-gradient(135deg,#1a1815,#2c2824);color:#fff;border-radius:2px;padding:18px 20px;position:relative;overflow:hidden}
+  .side-ad::after{content:"";position:absolute;right:-34px;bottom:-44px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.32),transparent 70%);pointer-events:none}
+  .side-ad .sad-tag{font-size:10px;letter-spacing:2px;opacity:.7;margin-bottom:8px}
+  .side-ad .sad-title{font-family:var(--serif);font-size:15px;font-weight:700}
+  .side-ad .sad-mat{font-size:12px;opacity:.8;margin-top:4px}
+  .cat-cloud{display:flex;flex-wrap:wrap;gap:8px}
+  .cat-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:#fff;color:var(--ink-soft);transition:all .15s}
+  .cat-chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+  .cat-chip b{font-size:11px;color:var(--muted);font-weight:600}
+  .drawer-btn{display:none}
+  .drawer-mask{display:none}
+
+  /* 页脚 */
+  .newsletter{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:30px 20px;background:rgba(251,248,240,.6)}
+  .newsletter .nwrap{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .newsletter strong{font-family:var(--serif);font-size:22px;display:block;margin-bottom:6px;letter-spacing:1px;color:var(--ink)}
   .newsletter p{font-size:13px;color:var(--muted)}
-  .subform{display:flex;gap:8px;align-items:center;flex:1;max-width:360px;min-width:240px}
-  .subform input{flex:1;padding:9px 14px;border:1px solid var(--line);border-radius:20px;font-size:13px;background:#fff;outline:none;color:var(--ink)}
-  .subform input:focus{border-color:var(--accent)}
-  .newsletter .sub{background:var(--accent);color:#fff;padding:9px 22px;border-radius:20px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all .15s;white-space:nowrap}
-  .newsletter .sub.on{background:#fff;color:var(--accent);border:1px solid var(--accent)}
-  .site-nav{border-top:1px solid var(--line);background:var(--card);margin-top:36px;padding:22px 20px}
-  .site-nav .fwrap{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .site-nav .ftitle{font-size:12px;color:var(--muted)}
-  .site-nav a{font-size:13px;color:#443f38;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
-  .site-nav a:hover{border-color:#c9c0b0;background:#faf7f0}
-  .modal-overlay{position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
-  .modal{background:var(--card);border-radius:14px;padding:30px 32px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .2s ease}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .subform{display:flex;gap:8px;align-items:center;flex:1;max-width:380px;min-width:240px}
+  .subform input{flex:1;padding:10px 16px;border:1px solid var(--ink);border-radius:2px;font-size:13px;background:#fff;outline:none;color:var(--ink)}
+  .subform input:focus{border-color:var(--accent);box-shadow:3px 3px 0 var(--accent-soft)}
+  .newsletter .sub{background:var(--accent);color:#fff;padding:10px 24px;border-radius:2px;font-size:13px;font-weight:700;border:1px solid var(--accent);cursor:pointer;transition:all .15s;white-space:nowrap;letter-spacing:1px}
+  .newsletter .sub:hover{background:#961e17}
+  .newsletter .sub.on{background:#fff;color:var(--accent)}
+  .site-nav{border-top:1px solid var(--line);background:var(--card);padding:22px 20px}
+  .site-nav .fwrap{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .site-nav .ftitle{font-size:12px;color:var(--muted);letter-spacing:2px;margin-right:4px}
+  .site-nav a{font-size:13px;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:6px 15px;transition:all .15s}
+  .site-nav a:hover{border-color:var(--accent);color:var(--accent);background:#fff}
+
+  /* 弹窗 */
+  .modal-overlay{position:fixed;inset:0;background:rgba(26,24,21,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:1200;padding:20px}
+  .modal{background:var(--card);border:1px solid var(--ink);border-radius:2px;padding:32px;width:330px;text-align:center;box-shadow:10px 10px 0 var(--accent);animation:pop .2s ease}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
   .modal .mi{font-size:40px;margin-bottom:10px}
-  .modal h3{font-family:Georgia,"Songti SC",serif;font-size:20px;margin-bottom:8px}
+  .modal h3{font-family:var(--serif);font-size:20px;margin-bottom:8px}
   .modal p{font-size:14px;color:var(--muted);margin-bottom:22px}
   .modal .row{display:flex;gap:10px}
-  .modal .btn{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)}
+  .modal .btn{flex:1;padding:10px;border-radius:2px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--ink);font-family:inherit}
   .modal .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
   .modal .btn.ghost{background:#fff;color:var(--ink)}
-  .cm-modal{width:420px;max-width:92vw;text-align:left;padding:0}
-  .cm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700}
+  .cm-modal{width:430px;max-width:92vw;text-align:left;padding:0;box-shadow:10px 10px 0 rgba(26,24,21,.25)}
+  .cm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:2px solid var(--ink);font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:1px}
   .cm-head button{border:none;background:none;cursor:pointer;font-size:18px;color:var(--muted)}
-  .cm-list{padding:12px 20px;max-height:46vh;overflow-y:auto}
-  .cm-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .cm-list{padding:12px 22px;max-height:46vh;overflow-y:auto}
+  .cm-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
   .cm-item:last-child{border-bottom:none}
-  .cm-ava{width:30px;height:30px;border-radius:50%;background:#e6e0d4;color:#6b6358;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .cm-ava{width:32px;height:32px;border-radius:2px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;font-family:var(--serif)}
   .cm-body{flex:1;font-size:13.5px}
   .cm-author{font-size:12px;color:var(--muted);margin-bottom:2px}
-  .cm-text{color:#443f38}
-  .comment-form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
-  .comment-form input{flex:1;padding:9px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;background:#fff;outline:none}
+  .cm-text{color:var(--ink-soft)}
+  .comment-form{display:flex;gap:8px;padding:14px 22px 18px;border-top:1px solid var(--line)}
+  .comment-form input{flex:1;padding:9px 14px;border:1px solid var(--line);border-radius:2px;font-size:13px;background:#fff;outline:none;font-family:inherit}
   .comment-form input:focus{border-color:var(--accent)}
-  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 18px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:2px;padding:9px 20px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:600;font-family:inherit}
   .imgbox{text-align:center;max-width:90vw}
-  .bigimg{font-size:140px;line-height:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.3))}
-  .imgcap{margin-top:14px;color:#fff;font-size:14px}
-  @media (max-width:640px){
-    .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px}
-    .topbar nav{order:3;width:100%;overflow-x:auto;white-space:nowrap}
-    .topbar nav a{padding:5px 9px}
-    .search{order:2;flex:1}
+  .bigimg{font-size:150px;line-height:1;filter:drop-shadow(0 14px 36px rgba(0,0,0,.45))}
+  .imgcap{margin-top:16px;color:#fff;font-size:14px;font-family:var(--serif);letter-spacing:1px}
+
+  /* 移动端：侧栏改为底部抽屉「今日热榜」 */
+  @media (max-width:760px){
+    .dateline{padding:10px 16px 0;font-size:11px}
+    .dateline .slogan{letter-spacing:2px}
+    .topbar-inner{flex-wrap:wrap;gap:10px;padding:10px 16px}
+    .logo .name{font-size:20px}
+    .logo .sub{display:none}
+    .logo .m{width:32px;height:32px;font-size:16px}
+    .topbar nav{order:4;width:100%;justify-content:flex-start;overflow-x:auto;white-space:nowrap;gap:0;padding-bottom:2px}
+    .topbar nav a{padding:5px 10px;font-size:14px}
+    .search{order:3;flex:1 0 100%;padding-left:12px}
     .search input{width:100%}
-    .wrap{padding:16px 12px 40px;display:block}
-    .side-col{position:fixed;top:0;right:0;bottom:0;width:288px;max-width:82vw;background:var(--paper);z-index:1001;transform:translateX(100%);transition:transform .25s;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
-    .side-col.open{transform:translateX(0)}
-    .drawer-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap}
-    .drawer-mask.show{display:block;position:fixed;inset:0;background:rgba(28,25,23,.45);z-index:1000}
-    .rowbody{flex-direction:column}
-    .thumb{font-size:44px;align-self:flex-start}
+    .who{font-size:12px;margin-left:0}
+    .drawer-btn{display:inline-flex;align-items:center;gap:5px;margin-left:auto;border:1px solid var(--ink);background:var(--card);color:var(--accent);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;font-weight:700;white-space:nowrap;font-family:inherit}
+    .wrap{padding:14px 14px 36px;display:block}
+    .side-col{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:82vh;background:var(--paper);z-index:1001;transform:translateY(105%);transition:transform .32s cubic-bezier(.22,.9,.3,1);padding:10px 16px 26px;overflow-y:auto;border-radius:20px 20px 0 0;box-shadow:0 -14px 44px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:14px}
+    .side-col.open{transform:translateY(0)}
+    .side-col::before{content:"";display:block;width:44px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 4px;flex-shrink:0}
+    .drawer-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+    .drawer-title{font-family:var(--serif);font-size:18px;font-weight:800;letter-spacing:2px}
+    .drawer-title small{font-size:11px;color:var(--muted);letter-spacing:1px;font-weight:400;margin-left:8px}
+    .drawer-close{border:1px solid var(--line);background:#fff;border-radius:50%;width:30px;height:30px;font-size:14px;color:var(--muted);cursor:pointer}
+    .drawer-mask.show{display:block;position:fixed;inset:0;background:rgba(26,24,21,.5);z-index:1000;backdrop-filter:blur(2px)}
+    .article.lead{padding:20px 18px;box-shadow:5px 5px 0 var(--accent-soft)}
+    .lead h3{font-size:24px}
+    .lead p{font-size:14.5px}
+    .lead .thumb{width:76px;height:76px;font-size:40px;padding:8px}
+    .article h3{font-size:19px}
+    .thumb{width:76px;height:76px;font-size:38px;padding:8px}
+    .rowbody{gap:14px}
     .bigimg{font-size:96px}
   }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="logo"><span class="m">报</span><span class="name">每日新闻</span></div>
-  <nav>
-    <a href="/" th:classappend="${cat == null} ? 'active'">首页</a>
-    <a th:href="@{/(cat='科技')}" th:classappend="${cat == '科技'} ? 'active'">科技</a>
-    <a th:href="@{/(cat='体育')}" th:classappend="${cat == '体育'} ? 'active'">体育</a>
-    <a th:href="@{/(cat='财经')}" th:classappend="${cat == '财经'} ? 'active'">财经</a>
-    <a th:href="@{/(cat='娱乐')}" th:classappend="${cat == '娱乐'} ? 'active'">娱乐</a>
-    <a th:href="@{/(cat='社会')}" th:classappend="${cat == '社会'} ? 'active'">社会</a>
-  </nav>
-  <form class="search" th:action="@{/}" method="get">
-    <input type="text" name="q" placeholder="搜索新闻" th:value="${q}">
-    <button type="submit">⌕</button>
-  </form>
-  <button class="drawer-btn" type="button" onclick="toggleDrawer()">榜单</button>
-  <div class="who">
-    <th:block th:if="${consumer != null}">
-      <b th:text="${consumer.label}"></b>
-      <a th:href="@{/api/auth/logout}">退出</a>
-    </th:block>
-    <th:block th:if="${consumer == null}">
-      <a th:href="@{/login}">登录</a>
-      <a th:href="@{/register}">注册</a>
-    </th:block>
-  </div>
+<div class="dateline">
+  <span id="todayDate">今日</span>
+  <span class="slogan">独立 · 深度 · 温度</span>
 </div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="/">
+      <span class="m">报</span>
+      <span><span class="name">每日新闻</span><span class="sub">DAILY NEWS · SINCE 2026</span></span>
+    </a>
+    <nav>
+      <a href="/" th:classappend="${cat == null} ? 'active'">首页</a>
+      <a th:href="@{/(cat='科技')}" th:classappend="${cat == '科技'} ? 'active'">科技</a>
+      <a th:href="@{/(cat='体育')}" th:classappend="${cat == '体育'} ? 'active'">体育</a>
+      <a th:href="@{/(cat='财经')}" th:classappend="${cat == '财经'} ? 'active'">财经</a>
+      <a th:href="@{/(cat='娱乐')}" th:classappend="${cat == '娱乐'} ? 'active'">娱乐</a>
+      <a th:href="@{/(cat='社会')}" th:classappend="${cat == '社会'} ? 'active'">社会</a>
+    </nav>
+    <form class="search" th:action="@{/}" method="get">
+      <input type="text" name="q" placeholder="搜索新闻" th:value="${q}">
+      <button type="submit" title="搜索">⌕</button>
+    </form>
+    <button class="drawer-btn" type="button" onclick="toggleDrawer()">▤ 热榜</button>
+    <div class="who">
+      <th:block th:if="${consumer != null}">
+        <b th:text="${consumer.label}"></b>
+        <a th:href="@{/api/auth/logout}">退出</a>
+      </th:block>
+      <th:block th:if="${consumer == null}">
+        <a th:href="@{/login}">登录</a>
+        <a th:href="@{/register}">注册</a>
+      </th:block>
+    </div>
+  </div>
+</header>
 
 <div class="wrap">
   <div class="main-col">
-  <div class="adslot" th:if="${ad1 != null && ad1.adId() != null}">
-    <a class="adcard" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">
-      <div class="adimg" th:text="${ad1.image()}">📱</div>
-      <div class="adinfo">
-        <span class="adtag">广告 · 首页顶部</span>
-        <div class="adtitle" th:text="${ad1.title()}"></div>
-        <div class="admat" th:text="${ad1.material()}"></div>
-      </div>
-      <div class="adcta">查看详情</div>
-    </a>
-  </div>
-  <div class="adslot empty" th:if="${ad1 == null || ad1.adId() == null}">广告位 · 新闻首页横幅（暂无可投广告）</div>
+    <div class="adslot" th:if="${ad1 != null && ad1.adId() != null}">
+      <a class="adcard" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">
+        <div class="adimg" th:text="${ad1.image()}">📱</div>
+        <div class="adinfo">
+          <span class="adtag">广告 · 首页顶部</span>
+          <div class="adtitle" th:text="${ad1.title()}"></div>
+          <div class="admat" th:text="${ad1.material()}"></div>
+        </div>
+        <div class="adcta">查看详情</div>
+      </a>
+    </div>
+    <div class="adslot empty" th:if="${ad1 == null || ad1.adId() == null}">广告位 · 新闻首页横幅（暂无可投广告）</div>
 
-  <th:block th:each="a, stat : ${items}">
-    <article class="article" th:attr="data-id=${a.id}">
-      <div class="head"><span class="cat" th:text="${a.category}"></span><span class="read" th:text="${2 + #strings.length(a.body) / 20} + ' 分钟阅读'"></span></div>
-      <div class="rowbody">
-        <div class="main">
-          <h3><a th:href="@{/article/{id}(id=${a.id})}" th:text="${a.title}"></a></h3>
-          <p th:text="${a.body}"></p>
+    <th:block th:each="a, stat : ${items}">
+      <article class="article" th:classappend="${stat.index == 0} ? 'lead'" th:attr="data-id=${a.id}">
+        <div class="head">
+          <span class="cat" th:text="${a.category}"></span>
+          <span class="read" th:text="${2 + #strings.length(a.body) / 20} + ' 分钟阅读'"></span>
         </div>
-        <div class="thumb" th:if="${a.image != null}" th:attr="data-img=${a.image},data-cap=${a.title}" th:text="${a.image}" onclick="zoomImg(this)"></div>
-      </div>
-      <div class="foot">
-        <div class="meta">
-          <span th:text="${a.author}"></span>
-          <span th:text="${a.time}"></span>
+        <div class="rowbody">
+          <div class="main">
+            <h3><a th:href="@{/article/{id}(id=${a.id})}" th:text="${a.title}"></a></h3>
+            <p th:text="${a.body}"></p>
+          </div>
+          <div class="thumb" th:if="${a.image != null}" th:attr="data-img=${a.image},data-cap=${a.title}" th:text="${a.image}" onclick="zoomImg(this)"></div>
         </div>
-        <div class="act">
-          <button type="button" class="like-btn" th:classappend="${likedIds.contains(a.id)} ? 'liked'" th:attr="data-id=${a.id}" onclick="toggleLike(this)">
-            <span class="ic" th:text="${likedIds.contains(a.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${a.likes}"></span>
-          </button>
-          <button type="button" class="cm-btn" th:attr="data-id=${a.id}" onclick="openCommentModal(this.dataset.id)">
-            <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(a.id)}"></span>
-          </button>
-          <button type="button" th:attr="data-id=${a.id}" onclick="repost(this)">
-            <span class="ic">↗</span><span class="cnt" th:text="${a.reposts}"></span>
-          </button>
+        <div class="foot">
+          <div class="meta">
+            <span th:text="${a.author}"></span>
+            <span th:text="${a.time}"></span>
+          </div>
+          <div class="act">
+            <button type="button" class="like-btn" th:classappend="${likedIds.contains(a.id)} ? 'liked'" th:attr="data-id=${a.id}" onclick="toggleLike(this)">
+              <span class="ic" th:text="${likedIds.contains(a.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${a.likes}"></span>
+            </button>
+            <button type="button" class="cm-btn" th:attr="data-id=${a.id}" onclick="openCommentModal(this.dataset.id)">
+              <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(a.id)}"></span>
+            </button>
+            <button type="button" th:attr="data-id=${a.id}" onclick="repost(this)">
+              <span class="ic">↗</span><span class="cnt" th:text="${a.reposts}"></span>
+            </button>
+          </div>
         </div>
-      </div>
-    </article>
-  </th:block>
+      </article>
+    </th:block>
   </div>
+
   <aside class="side-col" id="sideCol">
+    <div class="drawer-top">
+      <span class="drawer-title">今日热榜<small>NEWS BOARD</small></span>
+      <button class="drawer-close" type="button" onclick="closeDrawer()" aria-label="关闭">✕</button>
+    </div>
     <div class="side-box">
-      <h4>热门新闻</h4>
+      <h4>热门新闻<small>HOT</small></h4>
       <th:block th:each="h, hs : ${hotArticles}">
         <div class="hot-item">
-          <span class="hot-rank" th:text="${hs.index + 1}"></span>
+          <span class="hot-rank" th:text="${#numbers.formatInteger(hs.index + 1, 2)}"></span>
           <a th:href="@{/article/{id}(id=${h.id})}" th:text="${h.title}"></a>
           <span class="hot-heat" th:text="${h.likes} + ' 赞'"></span>
         </div>
       </th:block>
     </div>
     <div class="side-ad" th:if="${ad2 != null && ad2.adId() != null}">
-      <a th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;display:block">
-        <div style="font-size:11px;opacity:.8;margin-bottom:6px">广告</div>
-        <div style="font-size:14px;font-weight:700" th:text="${ad2.title()}"></div>
-        <div style="font-size:12px;opacity:.85;margin-top:4px" th:text="${ad2.material()}"></div>
+      <a th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;display:block;position:relative;z-index:1">
+        <div class="sad-tag">赞助内容 · SPONSORED</div>
+        <div class="sad-title" th:text="${ad2.title()}"></div>
+        <div class="sad-mat" th:text="${ad2.material()}"></div>
       </a>
     </div>
     <div class="side-box">
-      <h4>分类快览</h4>
-      <a class="cat-item" th:each="c : ${categoryCounts}" th:href="@{/(cat=${c.key})}">
-        <span th:text="${c.key}"></span>
-        <span class="cat-cnt" th:text="${c.value} + ' 篇'"></span>
-      </a>
+      <h4>分类快览<small>SECTIONS</small></h4>
+      <div class="cat-cloud">
+        <a class="cat-chip" th:each="c : ${categoryCounts}" th:href="@{/(cat=${c.key})}">
+          <span th:text="${c.key}"></span>
+          <b th:text="${c.value}"></b>
+        </a>
+      </div>
     </div>
   </aside>
 </div>
@@ -291,6 +372,13 @@
   function showModal(){ document.getElementById('loginModal').style.display='flex'; }
   function closeModal(){ document.getElementById('loginModal').style.display='none'; }
 
+  // 报头日期
+  (function(){
+    const d = new Date();
+    const w = ['日','一','二','三','四','五','六'][d.getDay()];
+    document.getElementById('todayDate').textContent = d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日 · 星期' + w;
+  })();
+
   async function post(url){
     const r = await fetch(url, {method:'POST'});
     return await r.json();
@@ -316,7 +404,7 @@
     document.getElementById('commentModal').style.display = 'flex';
     loadCommentsModal(id);
   }
-  function closeCommentModal(){ document.getElementById('commentModal').style.display='none'; }
+  function closeCommentModal(){ document.getElementById('commentModal').style.display = 'none'; }
 
   async function loadCommentsModal(id){
     const list = document.getElementById('cmList');
@@ -350,7 +438,7 @@
     document.getElementById('imgCap').textContent = el.dataset.cap || '';
     document.getElementById('imgModal').style.display = 'flex';
   }
-  function closeImgModal(){ document.getElementById('imgModal').style.display='none'; }
+  function closeImgModal(){ document.getElementById('imgModal').style.display = 'none'; }
   function toggleDrawer(){
     document.getElementById('sideCol').classList.toggle('open');
     document.getElementById('drawerMask').classList.toggle('show');

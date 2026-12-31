@@ -5,225 +5,260 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>微视界</title>
 <style>
-  :root{--bg:#f7f4f1;--card:#fff;--ink:#231f1e;--muted:#9c8f87;--line:#ece5df;--accent:#e11d48;--accent-soft:#ffe4ec}
+  :root{
+    --bg:#fbf6f1; --card:#fff; --ink:#241b18; --ink-soft:#4a3b35; --muted:#9a8a82;
+    --line:#f0e6df; --accent:#e11d48; --accent-soft:#ffe4ec; --warm:#f97316;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
+  html{scroll-behavior:smooth}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(900px 420px at 88% -160px,rgba(244,63,94,.13),transparent 70%),radial-gradient(760px 360px at 8% -180px,rgba(249,115,22,.11),transparent 70%);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.65;min-height:100vh}
   a{color:inherit;text-decoration:none}
-  .topbar{background:var(--card);border-bottom:1px solid var(--line);padding:13px 26px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:30}
-  .logo{font-weight:800;font-size:19px;color:var(--accent);display:flex;align-items:center;gap:9px}
-  .logo .m{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+  ::selection{background:var(--accent);color:#fff}
+
+  /* 吸顶导航 */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(240,230,223,.8)}
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+  .logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px;letter-spacing:.5px;flex-shrink:0}
+  .logo .m{width:36px;height:36px;border-radius:12px;background:conic-gradient(from 210deg,#fb7185,#e11d48,#f97316,#fb7185);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(225,29,72,.32)}
+  .logo .grad{background:linear-gradient(90deg,#e11d48,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
   .topbar nav{display:flex;gap:4px}
-  .topbar nav a{font-size:14px;color:var(--muted);padding:6px 13px;border-radius:999px}
-  .topbar nav a:hover{color:var(--ink);background:#f5efeb}
+  .topbar nav a{font-size:14px;color:var(--muted);padding:7px 15px;border-radius:999px;transition:all .15s}
+  .topbar nav a:hover{color:var(--ink);background:#f6efea}
   .topbar nav a.active{color:var(--accent);font-weight:700;background:var(--accent-soft)}
-  .search{display:flex;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
-  .search input{padding:7px 14px;border:none;font-size:13px;width:160px;background:transparent;outline:none}
-  .search button{border:none;background:transparent;padding:0 12px;color:var(--accent);font-size:14px;cursor:pointer}
-  .who{font-size:13px;color:var(--muted);white-space:nowrap}
-  .who a{color:var(--accent);margin-left:10px}
-  .wrap{max-width:1080px;margin:0 auto;padding:14px 16px 40px;display:flex;gap:24px;align-items:flex-start}
+  .search{display:flex;align-items:center;gap:2px;margin-left:auto;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;padding:2px}
+  .search input{padding:6px 12px;border:none;font-size:13px;width:150px;background:transparent;outline:none;color:var(--ink)}
+  .search button{border:none;background:var(--accent);color:#fff;width:28px;height:28px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .who{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+  .who a{color:var(--accent);margin-left:10px;font-weight:600}
+  .who b{color:var(--ink)}
+
+  /* 双栏布局 */
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px;display:flex;gap:28px;align-items:flex-start}
   .main-col{flex:1;min-width:0;max-width:600px;margin:0 auto}
-  .side-col{width:300px;flex-shrink:0;position:sticky;top:60px;display:flex;flex-direction:column;gap:16px}
-  .side-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-  .side-box h4{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--ink)}
-  .hot-item{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f5efeb}
-  .hot-item:last-child{border-bottom:none}
-  .hot-rank{width:20px;height:20px;border-radius:6px;background:#f5efeb;color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-style:italic;flex-shrink:0}
-  .hot-rank.top{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff}
-  .hot-item a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-  .hot-item a:hover{color:var(--accent)}
-  .hot-heat{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
-  .side-ad{background:linear-gradient(135deg,#fff5f8,#ffe4ec);border:1px solid #ffd7e2;border-radius:14px;padding:16px 18px}
-  .author-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f5efeb}
+  .side-col{width:300px;flex-shrink:0;position:sticky;top:68px;display:flex;flex-direction:column;gap:16px}
+  .drawer-top{display:none}
+  .drawer-btn{display:none}
+  .drawer-mask{display:none}
+
+  /* 发布框 */
+  .composer{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,#fb7185,#f97316,#e11d48) border-box;border:1.5px solid transparent;border-radius:22px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;box-shadow:0 10px 28px rgba(225,29,72,.08);transition:box-shadow .2s}
+  .composer:hover{box-shadow:0 14px 34px rgba(225,29,72,.14)}
+  .composer .ava{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ffe4ec,#ffd6c2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #fb7185}
+  .composer .hint{font-size:13.5px;color:var(--muted);padding-top:9px}
+  .composer .cbody{flex:1}
+  .composer a{color:var(--accent);font-size:13px;font-weight:600}
+  .cedit{margin-top:2px}
+  .cedit textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:14px;resize:vertical;min-height:80px;outline:none;font-family:inherit;color:var(--ink);background:#fffaf8}
+  .cedit textarea:focus{border-color:var(--accent)}
+  .cactions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .cactions button{border:none;border-radius:999px;padding:7px 18px;font-size:13px;cursor:pointer;font-family:inherit}
+  .cactions .cancel{background:#f6efea;color:var(--muted)}
+  .cactions .publish{background:linear-gradient(120deg,#e11d48,#f97316);color:#fff;font-weight:700}
+
+  /* 话题 */
+  .topic{color:var(--accent);font-weight:600}
+  .topic:hover{text-decoration:underline}
+
+  /* 热榜页 */
+  .hotboard{background:linear-gradient(160deg,#fff,#fff6f8);border:1px solid #ffd9e2;border-radius:22px;padding:18px 20px;margin-bottom:18px;box-shadow:0 10px 30px rgba(225,29,72,.07)}
+  .hotboard .t{font-size:15px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .hotboard .row{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:13.5px;border-bottom:1px solid #fbe9ee}
+  .hotboard .row:last-child{border-bottom:none}
+  .hotboard .rank{width:24px;height:24px;border-radius:8px;background:#f6efea;color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-style:italic;flex-shrink:0}
+  .hotboard .rank.top{background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff}
+  .hotboard .heat{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+  /* 微博卡片 */
+  .post{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 14px rgba(36,27,24,.04);transition:transform .2s,box-shadow .2s,border-color .2s}
+  .post:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(225,29,72,.10);border-color:#f9c8d4}
+  .post-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .post-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ffe4ec,#ffd6c2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #fb7185}
+  .post-head strong{font-size:14.5px;display:flex;align-items:center;gap:5px}
+  .vbadge{background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;font-size:9px;border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+  .post-head .time{font-size:12px;color:var(--muted);display:block}
+  .text{font-size:14.5px;line-height:1.8;margin-bottom:10px;color:var(--ink-soft)}
+  .pimg{font-size:50px;background:linear-gradient(135deg,#fff1f2,#fff7ed);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;margin-bottom:12px;cursor:pointer;transition:transform .2s}
+  .pimg:hover{transform:scale(1.02)}
+  .post-stats{display:flex;gap:6px;font-size:13px;color:var(--muted);border-top:1px solid #f7efe9;padding-top:10px}
+  .post-stats button{flex:1;justify-content:center;border:none;background:none;cursor:pointer;font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:7px 0;border-radius:999px;font-family:inherit;transition:all .15s}
+  .post-stats button:hover{background:#fff1f4;color:var(--accent)}
+  .post-stats .like-btn.liked{color:var(--accent)}
+  .post-stats .like-btn.liked .ic{transform:scale(1.1)}
+  .post-stats .ic{font-size:14px;line-height:1;transition:transform .15s}
+  .adpost{background:linear-gradient(160deg,#fff5f8,#fff);border:1px solid #ffd7e2}
+  .adbtn{display:inline-block;background:linear-gradient(120deg,#e11d48,#f97316);color:#fff;padding:9px 22px;border-radius:999px;font-size:13px;font-weight:700;margin-top:6px;box-shadow:0 6px 16px rgba(225,29,72,.25)}
+  .empty-post{color:#b5a59d;text-align:center;font-size:13px;padding:22px 0}
+
+  /* 右侧栏 */
+  .side-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px;box-shadow:0 6px 22px rgba(36,27,24,.05)}
+  .side-box h4{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;letter-spacing:.5px}
+  .side-box h4 small{font-size:10px;color:var(--muted);font-weight:400;letter-spacing:2px}
+  .author-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f7efe9}
   .author-item:last-child{border-bottom:none}
-  .author-ava{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .author-ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#ffe4ec,#ffd6c2);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #fb7185}
   .author-info{flex:1;min-width:0}
   .author-info strong{display:block;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .author-info span{font-size:11.5px;color:var(--muted)}
-  .follow-btn{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap;transition:all .15s}
-  .follow-btn:hover{background:var(--accent);color:#fff}
-  .follow-btn.on{background:#f5efeb;border-color:#d9cec6;color:var(--muted)}
-  .drawer-btn{display:none}
-  .drawer-mask{display:none}
-  .composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-start;gap:12px;cursor:pointer}
-  .composer .ava{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
-  .composer .hint{font-size:13px;color:var(--muted)}
-  .composer a{color:var(--accent);font-size:13px;font-weight:600}
-  .cedit{margin-top:2px}
-  .cedit textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;resize:vertical;min-height:76px;outline:none;font-family:inherit;color:var(--ink)}
-  .cedit textarea:focus{border-color:var(--accent)}
-  .cactions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-  .cactions button{border:none;border-radius:16px;padding:7px 16px;font-size:13px;cursor:pointer}
-  .cactions .cancel{background:#f5efeb;color:var(--muted)}
-  .cactions .publish{background:var(--accent);color:#fff;font-weight:600}
-  .topic{color:var(--accent);font-weight:600}
-  .topic:hover{text-decoration:underline}
-  .hotboard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
-  .hotboard .t{font-size:13px;font-weight:700;margin-bottom:8px}
-  .hotboard .row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px solid #f5efeb}
-  .hotboard .row:last-child{border-bottom:none}
-  .hotboard .rank{width:20px;height:20px;border-radius:6px;background:#f5efeb;color:var(--muted);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-style:italic}
-  .hotboard .rank.top{background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff}
-  .hotboard .tag{font-size:11px;border-radius:4px;padding:1px 6px}
-  .hotboard .tag.热{background:#ffe4e6;color:#e11d48}
-  .hotboard .tag.沸{background:#ffedd5;color:#ea580c}
-  .hotboard .tag.新{background:#dcfce7;color:#16a34a}
-  .hotboard .heat{margin-left:auto;font-size:11px;color:var(--muted)}
-  .post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;transition:box-shadow .18s}
-  .post:hover{box-shadow:0 6px 18px rgba(35,31,30,.05)}
-  .post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .post-avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0}
-  .post-head strong{font-size:14px;display:flex;align-items:center;gap:5px}
-  .vbadge{background:var(--accent);color:#fff;font-size:9px;border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
-  .post-head span{font-size:12px;color:var(--muted);display:block}
-  .text{font-size:14.5px;line-height:1.7;margin-bottom:10px}
-  .pimg{font-size:44px;background:#faf6f3;border-radius:10px;padding:16px;text-align:center;margin-bottom:10px;cursor:pointer;transition:transform .15s}
-  .pimg:hover{transform:scale(1.04)}
-  .post-stats{display:flex;gap:20px;font-size:13px;color:var(--muted);border-top:1px solid #f5efeb;padding-top:10px}
-  .post-stats button{border:none;background:none;cursor:pointer;font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;padding:0;font-family:inherit;transition:color .15s}
-  .post-stats button:hover{color:var(--ink)}
-  .post-stats .like-btn.liked{color:var(--accent)}
-  .adpost{background:#fff5f8;border:1px solid #ffd7e2}
-  .adbtn{display:inline-block;background:var(--accent);color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;margin-top:4px}
-  .comments{background:#faf6f3;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-top:12px;display:none}
-  .comments .citem{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f0e8e2}
-  .comments .citem:last-child{border-bottom:none}
-  .comments .cava{width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
-  .comments .cbody{flex:1;font-size:13.5px}
-  .comments .cauthor{font-size:12px;color:var(--muted);margin-bottom:2px}
-  .comments .ctext{color:#443f38}
-  .comment-form{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
-  .comment-form input{flex:1;padding:9px 13px;border:1px solid var(--line);border-radius:20px;font-size:13px;background:#fff;outline:none}
-  .comment-form input:focus{border-color:var(--accent)}
-  .comment-form button{background:var(--accent);color:#fff;border:none;border-radius:20px;padding:9px 18px;font-size:13px;cursor:pointer;white-space:nowrap}
-  .site-nav{border-top:1px solid var(--line);background:var(--card);margin-top:36px;padding:22px 20px}
-  .site-nav .fwrap{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .site-nav .ftitle{font-size:12px;color:var(--muted)}
-  .site-nav a{font-size:13px;color:#443f38;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
-  .site-nav a:hover{border-color:#d9cec6;background:#faf6f3}
-  .modal-overlay{position:fixed;inset:0;background:rgba(35,31,30,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
-  .modal{background:var(--card);border-radius:14px;padding:30px 32px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:pop .2s ease}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .follow-btn{border:none;background:linear-gradient(120deg,#e11d48,#f97316);color:#fff;border-radius:999px;padding:5px 13px;font-size:12px;cursor:pointer;font-weight:700;white-space:nowrap;transition:all .15s;box-shadow:0 4px 12px rgba(225,29,72,.22);font-family:inherit}
+  .follow-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+  .follow-btn.on{background:#f6efea;color:var(--muted);box-shadow:none;transform:none}
+  .side-ad{background:linear-gradient(135deg,#fff5f8,#ffe4ec);border:1px solid #ffd7e2;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+  .side-ad::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(249,115,22,.25),transparent 70%);pointer-events:none}
+  .side-ad .sad-tag{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:6px}
+  .side-ad .sad-title{font-size:14.5px;font-weight:800}
+  .side-ad .sad-mat{font-size:12px;color:var(--muted);margin-top:4px}
+
+  /* 页脚 */
+  .site-nav{border-top:1px solid var(--line);background:rgba(255,255,255,.7);margin-top:40px;padding:22px 20px}
+  .site-nav .fwrap{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .site-nav .ftitle{font-size:12px;color:var(--muted);letter-spacing:2px;margin-right:4px}
+  .site-nav a{font-size:13px;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:6px 15px;background:#fff;transition:all .15s}
+  .site-nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* 弹窗 */
+  .modal-overlay{position:fixed;inset:0;background:rgba(36,27,24,.45);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1200;padding:20px}
+  .modal{background:var(--card);border-radius:24px;padding:32px;width:330px;text-align:center;box-shadow:0 30px 80px rgba(225,29,72,.25);animation:pop .2s ease}
+  @keyframes pop{from{transform:scale(.92) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
   .modal .mi{font-size:40px;margin-bottom:10px}
   .modal h3{font-size:20px;margin-bottom:8px}
   .modal p{font-size:14px;color:var(--muted);margin-bottom:22px}
   .modal .row{display:flex;gap:10px}
-  .modal .btn{flex:1;padding:10px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)}
-  .modal .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .modal .btn{flex:1;padding:10px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--line);font-family:inherit}
+  .modal .btn.primary{background:linear-gradient(120deg,#e11d48,#f97316);color:#fff;border:none}
   .modal .btn.ghost{background:#fff;color:var(--ink)}
-  .cm-modal{width:420px;max-width:92vw;text-align:left;padding:0}
-  .cm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700}
+  .cm-modal{width:430px;max-width:92vw;text-align:left;padding:0;overflow:hidden}
+  .cm-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:800;font-size:15px}
   .cm-head button{border:none;background:none;cursor:pointer;font-size:18px;color:var(--muted)}
   .cm-list{padding:12px 20px;max-height:46vh;overflow-y:auto}
-  .cm-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f0e8e2}
+  .cm-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f7efe9}
   .cm-item:last-child{border-bottom:none}
-  .cm-ava{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .cm-ava{width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
   .cm-body{flex:1;font-size:13.5px}
   .cm-author{font-size:12px;color:var(--muted);margin-bottom:2px}
-  .cm-text{color:#443f38}
+  .cm-text{color:var(--ink-soft)}
+  .comment-form{display:flex;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--line)}
+  .comment-form input{flex:1;padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:#fff;outline:none;font-family:inherit}
+  .comment-form input:focus{border-color:var(--accent)}
+  .comment-form button{background:linear-gradient(120deg,#e11d48,#f97316);color:#fff;border:none;border-radius:999px;padding:9px 18px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:700;font-family:inherit}
   .imgbox{text-align:center;max-width:90vw}
-  .bigimg{font-size:130px;line-height:1;filter:drop-shadow(0 10px 30px rgba(0,0,0,.3))}
+  .bigimg{font-size:130px;line-height:1;filter:drop-shadow(0 14px 36px rgba(0,0,0,.35))}
   .imgcap{margin-top:14px;color:#fff;font-size:14px}
-  @media (max-width:640px){
-    .topbar{flex-wrap:wrap;gap:10px;padding:12px 16px}
-    .topbar nav{order:3;width:100%}
-    .search{order:2;flex:1}
+
+  /* 移动端：侧栏改为右侧抽屉「发现」 */
+  @media (max-width:760px){
+    .topbar-inner{flex-wrap:wrap;gap:10px;padding:10px 14px}
+    .logo{font-size:18px}
+    .logo .m{width:32px;height:32px;border-radius:10px;font-size:15px}
+    .topbar nav{order:3}
+    .search{order:4;flex:1;padding:2px 2px 2px 4px}
     .search input{width:100%}
-    .wrap{padding:16px 12px 40px;display:block}
+    .drawer-btn{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:none;background:linear-gradient(120deg,#e11d48,#f97316);color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;cursor:pointer;font-weight:700;white-space:nowrap;font-family:inherit;box-shadow:0 4px 12px rgba(225,29,72,.25)}
+    .wrap{padding:14px 12px 36px;display:block}
     .main-col{max-width:none}
-    .side-col{position:fixed;top:0;right:0;bottom:0;width:288px;max-width:82vw;background:var(--bg);z-index:1001;transform:translateX(100%);transition:transform .25s;padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+    .side-col{position:fixed;top:0;right:0;bottom:0;width:300px;max-width:85vw;background:var(--bg);z-index:1001;transform:translateX(105%);transition:transform .32s cubic-bezier(.22,.9,.3,1);padding:0 0 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-16px 0 50px rgba(36,27,24,.25);border-radius:24px 0 0 24px}
     .side-col.open{transform:translateX(0)}
-    .drawer-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:#fff;color:var(--accent);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap}
-    .drawer-mask.show{display:block;position:fixed;inset:0;background:rgba(35,31,30,.45);z-index:1000}
+    .drawer-top{display:flex;align-items:center;justify-content:space-between;padding:22px 18px 18px;background:linear-gradient(120deg,#e11d48,#fb7185 55%,#f97316);color:#fff;border-radius:24px 0 0 0}
+    .drawer-title{font-size:19px;font-weight:800;letter-spacing:1px}
+    .drawer-title small{display:block;font-size:10px;opacity:.85;letter-spacing:2px;font-weight:400;margin-top:2px}
+    .drawer-close{border:none;background:rgba(255,255,255,.22);color:#fff;border-radius:50%;width:30px;height:30px;font-size:14px;cursor:pointer}
+    .side-col .side-box,.side-col .side-ad{margin:0 14px}
+    .drawer-mask.show{display:block;position:fixed;inset:0;background:rgba(36,27,24,.45);z-index:1000;backdrop-filter:blur(3px)}
     .bigimg{font-size:90px}
   }
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="logo"><span class="m">微</span>微视界</div>
-  <nav>
-    <a href="/" th:classappend="${tab == null} ? 'active'">推荐</a>
-    <a th:href="@{/(tab='hot')}" th:classappend="${tab == 'hot'} ? 'active'">热榜</a>
-  </nav>
-  <form class="search" th:action="@{/}" method="get">
-    <input type="text" name="q" placeholder="搜索微博" th:value="${q}">
-    <button type="submit">⌕</button>
-  </form>
-  <button class="drawer-btn" type="button" onclick="toggleDrawer()">榜单</button>
-  <div class="who">
-    <th:block th:if="${consumer != null}">
-      <b th:text="${consumer.label}"></b>
-      <a th:href="@{/api/auth/logout}">退出</a>
-    </th:block>
-    <th:block th:if="${consumer == null}">
-      <a th:href="@{/login}">登录</a>
-      <a th:href="@{/register}">注册</a>
-    </th:block>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="/"><span class="m">微</span><span class="grad">微视界</span></a>
+    <nav>
+      <a href="/" th:classappend="${tab == null} ? 'active'">推荐</a>
+      <a th:href="@{/(tab='hot')}" th:classappend="${tab == 'hot'} ? 'active'">热榜</a>
+    </nav>
+    <form class="search" th:action="@{/}" method="get">
+      <input type="text" name="q" placeholder="搜索微博" th:value="${q}">
+      <button type="submit" title="搜索">⌕</button>
+    </form>
+    <button class="drawer-btn" type="button" onclick="toggleDrawer()">✦ 发现</button>
+    <div class="who">
+      <th:block th:if="${consumer != null}">
+        <b th:text="${consumer.label}"></b>
+        <a th:href="@{/api/auth/logout}">退出</a>
+      </th:block>
+      <th:block th:if="${consumer == null}">
+        <a th:href="@{/login}">登录</a>
+        <a th:href="@{/register}">注册</a>
+      </th:block>
+    </div>
   </div>
-</div>
+</header>
 
 <div class="wrap">
   <div class="main-col">
-  <a class="composer" th:href="@{/login}" th:if="${consumer == null}">
-    <div class="ava">微</div>
-    <span class="hint">登录后分享此刻…</span>
-  </a>
-  <div class="composer" th:if="${consumer != null}" onclick="openComposer(event)">
-    <div class="ava">微</div>
-    <div class="cbody">
-      <div class="hint" id="composerHint">分享此刻的想法…</div>
-      <div class="cedit" id="composerEdit" style="display:none">
-        <textarea id="postText" placeholder="此刻的想法…（可用 #话题 添加标签）" maxlength="500"></textarea>
-        <div class="cactions">
-          <button type="button" class="cancel" onclick="closeComposer(event)">取消</button>
-          <button type="button" class="publish" onclick="publishPost()">发布</button>
+    <a class="composer" th:href="@{/login}" th:if="${consumer == null}">
+      <div class="ava">微</div>
+      <span class="hint">登录后分享此刻…</span>
+    </a>
+    <div class="composer" th:if="${consumer != null}" onclick="openComposer(event)">
+      <div class="ava">微</div>
+      <div class="cbody">
+        <div class="hint" id="composerHint">分享此刻的想法…</div>
+        <div class="cedit" id="composerEdit" style="display:none">
+          <textarea id="postText" placeholder="此刻的想法…（可用 #话题 添加标签）" maxlength="500"></textarea>
+          <div class="cactions">
+            <button type="button" class="cancel" onclick="closeComposer(event)">取消</button>
+            <button type="button" class="publish" onclick="publishPost()">发布</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="hotboard" th:if="${tab == 'hot'}">
-    <div class="t">🔥 热搜榜</div>
-    <div class="row" th:each="h, s : ${hotTopics}">
-      <span class="rank" th:classappend="${s.index < 3} ? 'top'" th:text="${s.index + 1}"></span>
-      <a class="topic" th:href="@{/(tag=${h.topic})}">#<span th:text="${h.topic}"></span></a>
-      <span class="heat" th:text="${h.heatText} + ' 热度'"></span>
+    <div class="hotboard" th:if="${tab == 'hot'}">
+      <div class="t">🔥 热搜榜</div>
+      <div class="row" th:each="h, s : ${hotTopics}">
+        <span class="rank" th:classappend="${s.index < 3} ? 'top'" th:text="${s.index + 1}"></span>
+        <a class="topic" th:href="@{/(tag=${h.topic})}">#<span th:text="${h.topic}"></span></a>
+        <span class="heat" th:text="${h.heatText} + ' 热度'"></span>
+      </div>
     </div>
+
+    <th:block th:each="p, stat : ${items}">
+      <article class="post" th:attr="data-id=${p.id}">
+        <div class="post-head">
+          <div class="post-avatar" th:text="${#strings.substring(p.author,0,1)}">微</div>
+          <div><strong th:text="${p.author}"><span class="vbadge" th:if="${stat.index % 4 == 0}">V</span></strong><span class="time" th:text="${p.time}"></span></div>
+        </div>
+        <div class="text" th:attr="data-text=${p.text}"></div>
+        <div class="pimg" th:if="${p.image != null}" th:attr="data-img=${p.image},data-cap=${p.author}" th:text="${p.image}" onclick="zoomImg(this)"></div>
+        <div class="post-stats">
+          <button type="button" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" th:attr="data-id=${p.id}" onclick="toggleLike(this)">
+            <span class="ic" th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${p.likes}"></span>
+          </button>
+          <button type="button" class="cm-btn" th:attr="data-id=${p.id}" onclick="openCommentModal(this.dataset.id)">
+            <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(p.id)}"></span>
+          </button>
+          <button type="button" th:attr="data-id=${p.id}" onclick="repost(this)">
+            <span class="ic">↗</span><span class="cnt" th:text="${p.reposts}"></span>
+          </button>
+        </div>
+      </article>
+      <article class="post adpost" th:if="${stat.index == 2 && ad1 != null && ad1.adId() != null}">
+        <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第3位</strong></div></div>
+        <div class="text" th:text="${ad1.title()}"></div>
+        <div class="text" style="color:#9c8f87" th:text="${ad1.material()}"></div>
+        <a class="adbtn" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">查看详情</a>
+      </article>
+    </th:block>
+    <div class="post empty-post" th:if="${ad1 == null || ad1.adId() == null}">信息流广告位 · 暂无可投广告</div>
   </div>
 
-  <th:block th:each="p, stat : ${items}">
-    <article class="post" th:attr="data-id=${p.id}">
-      <div class="post-head">
-        <div class="post-avatar" th:text="${#strings.substring(p.author,0,1)}">微</div>
-        <div><strong th:text="${p.author}"><span class="vbadge" th:if="${stat.index % 4 == 0}">V</span></strong><span th:text="${p.time}"></span></div>
-      </div>
-      <div class="text" th:attr="data-text=${p.text}"></div>
-      <div class="pimg" th:if="${p.image != null}" th:attr="data-img=${p.image},data-cap=${p.author}" th:text="${p.image}" onclick="zoomImg(this)"></div>
-      <div class="post-stats">
-        <button type="button" class="like-btn" th:classappend="${likedIds.contains(p.id)} ? 'liked'" th:attr="data-id=${p.id}" onclick="toggleLike(this)">
-          <span class="ic" th:text="${likedIds.contains(p.id)} ? '♥' : '♡'"></span><span class="cnt" th:text="${p.likes}"></span>
-        </button>
-        <button type="button" class="cm-btn" th:attr="data-id=${p.id}" onclick="openCommentModal(this.dataset.id)">
-          <span class="ic">💬</span><span class="cnt" th:text="${commentCounts.get(p.id)}"></span>
-        </button>
-        <button type="button" th:attr="data-id=${p.id}" onclick="repost(this)">
-          <span class="ic">↗</span><span class="cnt" th:text="${p.reposts}"></span>
-        </button>
-      </div>
-    </article>
-    <article class="post adpost" th:if="${stat.index == 2 && ad1 != null && ad1.adId() != null}">
-      <div class="post-head"><div class="post-avatar">推</div><div><strong>推广 · 信息流第3位</strong></div></div>
-      <div class="text" th:text="${ad1.title()}"></div>
-      <div class="text" style="color:#9c8f87" th:text="${ad1.material()}"></div>
-      <a class="adbtn" th:href="@{/ad/click(adId=${ad1.adId()}, slotId=${ad1.slotId()})}" target="_blank" rel="noopener">查看详情</a>
-    </article>
-  </th:block>
-  <div class="post" th:if="${ad1 == null || ad1.adId() == null}" style="color:#9c8f87;text-align:center">信息流广告位 · 暂无可投广告</div>
-  </div>
   <aside class="side-col" id="sideCol">
+    <div class="drawer-top">
+      <span class="drawer-title">发现<small>DISCOVER · 推荐关注</small></span>
+      <button class="drawer-close" type="button" onclick="closeDrawer()" aria-label="关闭">✕</button>
+    </div>
     <div class="side-box">
-      <h4>推荐关注</h4>
+      <h4>推荐关注<small>FOLLOW</small></h4>
       <div class="author-item" th:each="t : ${topAuthors}">
         <div class="author-ava" th:text="${t.avatar}"></div>
         <div class="author-info">
@@ -234,10 +269,10 @@
       </div>
     </div>
     <div class="side-ad" th:if="${ad2 != null && ad2.adId() != null}">
-      <a th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:none;display:block">
-        <div style="font-size:11px;color:#9c8f87;margin-bottom:6px">推广</div>
-        <div style="font-size:14px;font-weight:700" th:text="${ad2.title()}"></div>
-        <div style="font-size:12px;color:#9c8f87;margin-top:4px" th:text="${ad2.material()}"></div>
+      <a th:href="@{/ad/click(adId=${ad2.adId()}, slotId=${ad2.slotId()})}" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:none;display:block;position:relative;z-index:1">
+        <div class="sad-tag">推广 · SPONSORED</div>
+        <div class="sad-title" th:text="${ad2.title()}"></div>
+        <div class="sad-mat" th:text="${ad2.material()}"></div>
       </a>
     </div>
   </aside>
@@ -339,7 +374,7 @@
     document.getElementById('commentModal').style.display = 'flex';
     loadCommentsModal(id);
   }
-  function closeCommentModal(){ document.getElementById('commentModal').style.display='none'; }
+  function closeCommentModal(){ document.getElementById('commentModal').style.display = 'none'; }
   async function loadCommentsModal(id){
     const list = document.getElementById('cmList');
     const r = await fetch('/api/items/' + id + '/comments');
@@ -370,7 +405,7 @@
     document.getElementById('imgCap').textContent = el.dataset.cap || '';
     document.getElementById('imgModal').style.display = 'flex';
   }
-  function closeImgModal(){ document.getElementById('imgModal').style.display='none'; }
+  function closeImgModal(){ document.getElementById('imgModal').style.display = 'none'; }
   function toggleDrawer(){
     document.getElementById('sideCol').classList.toggle('open');
     document.getElementById('drawerMask').classList.toggle('show');
