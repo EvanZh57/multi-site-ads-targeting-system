@@ -20,9 +20,17 @@ public class SsoInterceptor implements HandlerInterceptor {
     public static final String ATTR = "currentUser";
     public static final String UID2_ATTR = "consumerUid2";
 
+    /** 本站登录态 Cookie 名（uid2_token_<siteId>），各站点互不共享。 */
+    private final String uid2CookieName;
+
+    public SsoInterceptor(String siteId) {
+        this.uid2CookieName = (siteId == null || siteId.isBlank())
+                ? Contracts.UID2_COOKIE : Contracts.uid2Cookie(siteId);
+    }
+
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse resp, Object handler) {
-        req.setAttribute(UID2_ATTR, resolveUid2(req));
+        req.setAttribute(UID2_ATTR, resolveUid2(req, uid2CookieName));
         req.setAttribute(ATTR, resolve(req));
         return true;
     }
@@ -35,9 +43,9 @@ public class SsoInterceptor implements HandlerInterceptor {
         return CurrentUser.from(claims);
     }
 
-    /** 解析消费者 uid2 伪匿名身份。 */
-    public static Uid2Identity resolveUid2(HttpServletRequest req) {
-        String token = cookieValue(req, Contracts.UID2_COOKIE);
+    /** 解析消费者 uid2 伪匿名身份（只读本站的登录 Cookie）。 */
+    public static Uid2Identity resolveUid2(HttpServletRequest req, String cookieName) {
+        String token = cookieValue(req, cookieName);
         if (token == null) return null;
         Map<String, Object> claims = Jwt.parse(token, Contracts.UID2_SECRET);
         return Uid2Identity.from(claims);

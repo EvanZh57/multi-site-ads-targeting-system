@@ -33,6 +33,14 @@ public final class Contracts {
         return REMEMBER_PASSWORD_COOKIE + "_" + siteId;
     }
 
+    /**
+     * 消费站点的登录态 Cookie 名称按站点隔离：Cookie 不区分端口，localhost 与同域部署下
+     * 各站共用同一个域名，用站点名区分才能做到在一个站点登录不会让其他站点也变成已登录。
+     */
+    public static String uid2Cookie(String siteId) {
+        return UID2_COOKIE + "_" + siteId;
+    }
+
     /** 各消费站点的会员密钥，UID2 算子据此校验调用方。 */
     public static final java.util.Set<String> SITE_API_KEYS = java.util.Set.of(
             "ecom-api-key-2026", "media-news-key-2026", "media-weibo-key-2026", "media-douyin-key-2026");

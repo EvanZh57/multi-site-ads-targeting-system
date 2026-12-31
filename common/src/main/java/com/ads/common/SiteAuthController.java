@@ -79,7 +79,8 @@ public class SiteAuthController {
             return "register";
         }
         String label = Uid2.maskedDisplay(n.type(), account);
-        String name = (displayName == null || displayName.isBlank()) ? label : displayName;
+        // 昵称选填：未填时把默认账户名（用户输入的邮箱或手机号）写入库中作为展示名
+        String name = (displayName == null || displayName.isBlank()) ? account.trim() : displayName.trim();
         try {
             repo.save(new SiteUser(n.value(), PasswordHash.hash(password), name, label));
         } catch (DataIntegrityViolationException ex) {
@@ -89,7 +90,7 @@ public class SiteAuthController {
             m.addAttribute("redirect", redirect == null ? "" : redirect);
             return "register";
         }
-        setUid2Cookie(resp, account);
+        setUid2Cookie(resp, account, name);
         return "redirect:" + safe(redirect);
     }
 
@@ -109,29 +110,50 @@ public class SiteAuthController {
         }
         if (rememberPassword) setRemembered(resp, account, password);
         else clearRemembered(resp);
-        setUid2Cookie(resp, account);
+        // 旧数据没有昵称（展示名仍是掩码账号）时，回填默认账户名
+        String name = u.displayName;
+        if (name == null || name.isBlank() || name.equals(u.label)) {
+            name = account.trim();
+            u.displayName = name;
+            repo.save(u);
+        }
+        setUid2Cookie(resp, account, name);
         return "redirect:" + safe(redirect);
     }
 
     @GetMapping("/api/auth/logout")
     public String logout(HttpServletResponse resp) {
-        Cookie c = new Cookie(Contracts.UID2_COOKIE, "");
-        c.setPath("/");
-        c.setMaxAge(0);
-        resp.addCookie(c);
+        removeCookie(resp, Contracts.uid2Cookie(siteId));
+        // 顺带清理旧版本遗留的跨站共享登录 Cookie
+        removeCookie(resp, Contracts.UID2_COOKIE);
         return "redirect:/";
     }
 
-    private void setUid2Cookie(HttpServletResponse resp, String emailOrPhone) {
+    private void setUid2Cookie(HttpServletResponse resp, String emailOrPhone, String displayName) {
         String token = uid2Client.exchange(emailOrPhone);
         if (token == null) return;
-        Cookie c = new Cookie(Contracts.UID2_COOKIE, token);
+        // 把展示名（昵称或默认账户名）写入令牌的 label 字段并重新签名，
+        // 页面和评论作者统一读取 uid2 身份里的 label，跨站共享同一登录态时展示一致。
+        token = withLabel(token, displayName);
+        // 登录态按站点隔离：只写本站的 Cookie，其他站点保持未登录
+        Cookie c = new Cookie(Contracts.uid2Cookie(siteId), token);
         c.setPath("/");
         if (cookieDomain != null && !cookieDomain.isBlank()) c.setDomain(cookieDomain);
         // 会话 Cookie：关闭浏览器即失效
         c.setMaxAge(-1);
         c.setHttpOnly(true);
         resp.addCookie(c);
+    }
+
+    /** 用展示名替换 uid2 令牌中的 label 并重新签名，保持 uid2 与类型不变。 */
+    private String withLabel(String token, String displayName) {
+        if (displayName == null || displayName.isBlank()) return token;
+        Uid2Identity id = Uid2Identity.from(Jwt.parse(token, Contracts.UID2_SECRET));
+        if (id == null) return token;
+        String trimmed = displayName.trim();
+        if (trimmed.equals(id.label())) return token;
+        return Jwt.sign(new Uid2Identity(id.uid2(), id.type(), trimmed).toClaims(),
+                Contracts.UID2_SECRET, 30L * 24 * 3600);
     }
 
     private void setRemembered(HttpServletResponse resp, String account, String password) {
